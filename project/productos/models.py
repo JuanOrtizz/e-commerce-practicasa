@@ -1,6 +1,7 @@
 from decimal import Decimal
 from datetime import timedelta
 import os
+import uuid
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
@@ -20,6 +21,11 @@ def generar_slug_unico(nombre, modelo, max_length, pk=None):
         slug = f'{base[:max_length - len(sufijo)]}{sufijo}'
         contador += 1
     return slug
+
+
+def ruta_imagen_producto(instance, filename):
+    extension = os.path.splitext(filename)[1].lower() or '.webp'
+    return f'productos/{uuid.uuid4().hex}{extension}'
 
 
 class CategoriaModel(models.Model):
@@ -229,7 +235,7 @@ class ProductoModel(models.Model):
     @property
     def primera_imagen_valida(self):
         primera = self.imagenes.first()
-        if primera and primera.imagen and os.path.exists(primera.imagen.path):
+        if primera and primera.imagen and primera.imagen.name:
             return primera
         return None
 
@@ -245,7 +251,7 @@ class ProductoImagenModel(models.Model):
     producto = models.ForeignKey(
         ProductoModel, on_delete=models.CASCADE, related_name='imagenes'
     )
-    imagen = models.ImageField(upload_to='productos/')
+    imagen = models.ImageField(upload_to=ruta_imagen_producto)
     orden = models.IntegerField(default=0)
 
     class Meta:
