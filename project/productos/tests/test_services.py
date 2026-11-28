@@ -10,7 +10,7 @@ from productos.models import (
 )
 from productos.services import (
     get_productos_activos, aplicar_filtros,
-    get_contexto_filtros, get_producto_por_slug
+    get_contexto_filtros, get_producto_por_slug, get_rango_precios_service
 )
 
 
@@ -130,6 +130,82 @@ def test_aplicar_filtros_por_precio_min_y_max(subcategoria_data):
     qs = aplicar_filtros(FakeRequest(), get_productos_activos())
     assert qs.count() == 1
     assert qs[0].nombre == 'Medio'
+
+
+def _crear_productos_para_rango(subcategoria):
+    ProductoModel.objects.create(
+        subcategoria=subcategoria, nombre='Barato', descripcion='Test',
+        slug='barato', sku='SKU-001', precio=100, precio_transferencia=50,
+        stock=5,
+    )
+    ProductoModel.objects.create(
+        subcategoria=subcategoria, nombre='Medio', descripcion='Test',
+        slug='medio', sku='SKU-002', precio=200, precio_transferencia=150,
+        stock=3,
+    )
+    ProductoModel.objects.create(
+        subcategoria=subcategoria, nombre='Caro', descripcion='Test',
+        slug='caro', sku='SKU-003', precio=300, precio_transferencia=250,
+        stock=1,
+    )
+
+
+@pytest.mark.django_db
+def test_get_rango_precios_service_calcula_minimo_y_maximo(subcategoria_data):
+    _crear_productos_para_rango(subcategoria_data)
+
+    class FakeRequest:
+        GET = QueryDict('')
+
+    rango = get_rango_precios_service(FakeRequest())
+    assert rango['min'] == 50
+    assert rango['max'] == 250
+    assert rango['actual_min'] == 50
+    assert rango['actual_max'] == 250
+    assert rango['oculto_min'] == ''
+    assert rango['oculto_max'] == ''
+    assert rango['paso'] >= 1
+    assert rango['deshabilitado'] is False
+
+
+@pytest.mark.django_db
+def test_get_rango_precios_service_toma_valores_de_la_url(subcategoria_data):
+    _crear_productos_para_rango(subcategoria_data)
+
+    class FakeRequest:
+        GET = QueryDict('precio_min=100&precio_max=200')
+
+    rango = get_rango_precios_service(FakeRequest())
+    assert rango['actual_min'] == 100
+    assert rango['actual_max'] == 200
+    assert rango['oculto_min'] == 100
+    assert rango['oculto_max'] == 200
+
+
+@pytest.mark.django_db
+def test_get_rango_precios_service_sin_productos():
+    class FakeRequest:
+        GET = QueryDict('')
+
+    rango = get_rango_precios_service(FakeRequest())
+    assert rango['deshabilitado'] is True
+    assert rango['oculto_min'] == ''
+    assert rango['oculto_max'] == ''
+
+
+@pytest.mark.django_db
+def test_get_rango_precios_service_con_un_solo_precio(subcategoria_data):
+    ProductoModel.objects.create(
+        subcategoria=subcategoria_data, nombre='Único', descripcion='Test',
+        slug='unico', sku='SKU-001', precio=100, precio_transferencia=90,
+        stock=5,
+    )
+
+    class FakeRequest:
+        GET = QueryDict('')
+
+    rango = get_rango_precios_service(FakeRequest())
+    assert rango['deshabilitado'] is True
 
 
 @pytest.mark.django_db

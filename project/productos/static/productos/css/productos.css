@@ -87,20 +87,12 @@
 }
 
 .filtro-titulo {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
     margin-bottom: 0.7rem;
     font-size: 0.8rem;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--tertiary-color);
-}
-
-.filtro-titulo .material-symbols-outlined {
-    font-size: 1.1rem;
-    line-height: 1;
 }
 
 .filtro-select {
@@ -215,40 +207,140 @@
     border-color: rgba(255, 255, 255, 0.8);
 }
 
-.filtro-precio {
+.filtro-acciones {
+    margin-bottom: 1rem;
+}
+
+a.btn-enviar.btn-limpiar-filtros {
+    background-color: #C0392B !important;
+}
+
+a.btn-enviar.btn-limpiar-filtros:hover {
+    background-color: #A93226 !important;
+}
+
+a.btn-enviar.btn-limpiar-filtros:active {
+    background-color: #8B291C !important;
+}
+
+a.btn-enviar.btn-limpiar-filtros:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 0.22rem rgba(192, 57, 43, 0.3);
+}
+
+.filtro-rango {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.55rem;
 }
 
-.filtro-acciones {
-    margin-top: 0.25rem;
+.filtro-rango-valores {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--tertiary-color);
 }
 
-.filtro-precio-campo {
+.filtro-rango-guion {
+    color: var(--secondary-color-hover);
+    font-weight: 400;
+}
+
+.filtro-rango-pista {
     position: relative;
+    height: 24px;
 }
 
-.filtro-precio-signo {
+.filtro-rango-pista::before {
+    content: "";
     position: absolute;
     top: 50%;
-    left: 0.75rem;
+    left: 0;
+    right: 0;
+    height: 6px;
     transform: translateY(-50%);
-    color: var(--secondary-color-hover);
-    font-size: var(--fs-sm);
+    background: var(--primary-color-hover);
+    border-radius: 999px;
+}
+
+.filtro-rango-relleno {
+    position: absolute;
+    top: 50%;
+    height: 6px;
+    transform: translateY(-50%);
+    background: var(--tertiary-color);
+    border-radius: 999px;
     pointer-events: none;
 }
 
-.filtro-input {
-    border: 1.5px solid var(--primary-color);
-    border-radius: 10px;
-    padding-left: 1.7rem;
-    font-size: var(--fs-sm);
+.filtro-rango-input {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    width: 100%;
+    height: 24px;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    -webkit-appearance: none;
+    appearance: none;
+    pointer-events: none;
 }
 
-.filtro-input:focus {
-    border-color: var(--tertiary-color);
-    box-shadow: 0 0 0 0.2rem rgba(162, 86, 48, 0.15);
+.filtro-rango-input::-webkit-slider-runnable-track {
+    height: 24px;
+    background: transparent;
+}
+
+.filtro-rango-input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    border: 3px solid var(--tertiary-color);
+    border-radius: 50%;
+    background: var(--white);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    cursor: grab;
+    pointer-events: auto;
+}
+
+.filtro-rango-input:active::-webkit-slider-thumb {
+    cursor: grabbing;
+}
+
+.filtro-rango-input::-moz-range-track {
+    height: 24px;
+    background: transparent;
+}
+
+.filtro-rango-input::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border: 3px solid var(--tertiary-color);
+    border-radius: 50%;
+    background: var(--white);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    cursor: grab;
+    pointer-events: auto;
+}
+
+.filtro-rango-input:focus-visible::-webkit-slider-thumb,
+.filtro-rango-input:focus-visible::-moz-range-thumb {
+    box-shadow: 0 0 0 0.22rem rgba(162, 86, 48, 0.25);
+}
+
+.filtro-rango.is-disabled {
+    opacity: 0.5;
+}
+
+.filtro-rango.is-disabled .filtro-rango-input::-webkit-slider-thumb,
+.filtro-rango.is-disabled .filtro-rango-input::-moz-range-thumb {
+    cursor: not-allowed;
 }
 
 @media (max-width: 991.98px) {
@@ -258,9 +350,20 @@
 
     .filtro-chip-contenido,
     .filtro-link,
-    .filtro-input,
+    .filtro-rango-valores,
     .filtro-select {
         font-size: var(--fs-base);
+    }
+
+    .filtro-rango-input::-webkit-slider-thumb {
+        width: 24px;
+        height: 24px;
+        margin-top: 0;
+    }
+
+    .filtro-rango-input::-moz-range-thumb {
+        width: 24px;
+        height: 24px;
     }
 }
 

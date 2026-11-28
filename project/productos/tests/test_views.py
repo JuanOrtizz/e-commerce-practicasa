@@ -25,6 +25,34 @@ def test_productos_lista_200_con_productos(client, producto):
 
 
 @pytest.mark.django_db
+def test_productos_lista_muestra_rango_de_precios(client, subcategoria_data):
+    ProductoModel.objects.create(
+        subcategoria=subcategoria_data, nombre='Barato', descripcion='Test',
+        slug='barato', sku='SKU-001', precio=100, precio_transferencia=50,
+        stock=5,
+    )
+    ProductoModel.objects.create(
+        subcategoria=subcategoria_data, nombre='Caro', descripcion='Test',
+        slug='caro', sku='SKU-002', precio=200, precio_transferencia=180,
+        stock=3,
+    )
+
+    response = client.get(reverse('productos'))
+    assert response.status_code == 200
+    rango = response.context['precio_rango']
+    assert rango['min'] == 50
+    assert rango['max'] == 180
+    assert rango['deshabilitado'] is False
+
+    html = response.content.decode()
+    assert 'class="filtro-rango"' in html
+    assert 'data-rango="min"' in html
+    assert 'data-rango="max"' in html
+    assert 'name="precio_min"' in html
+    assert 'name="precio_max"' in html
+
+
+@pytest.mark.django_db
 def test_productos_por_categoria_200(client, producto):
     response = client.get(reverse('productos_por_categoria', args=['ropa']))
     assert response.status_code == 200

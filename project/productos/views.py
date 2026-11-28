@@ -3,7 +3,10 @@ from django.http import JsonResponse
 from django.shortcuts import render, get_object_or_404
 from django.conf import settings
 from .models import ProductoModel, CategoriaModel, SubcategoriaModel
-from .services import (get_productos_activos, aplicar_filtros,get_contexto_filtros, get_producto_por_slug)
+from .services import (
+    get_productos_activos, aplicar_filtros, get_contexto_filtros,
+    get_producto_por_slug, get_rango_precios_service,
+)
 from carrito.services import get_cantidades_en_carrito
 
 
@@ -44,6 +47,7 @@ def _build_contexto(request, productos, titulo):
         'query_params': query_params_str,
         'query_params_filtros': query_params_filtros_str,
         'promociones_choices': ProductoModel.PromocionChoices.choices,
+        'precio_rango': get_rango_precios_service(request),
     })
     return contexto
 
