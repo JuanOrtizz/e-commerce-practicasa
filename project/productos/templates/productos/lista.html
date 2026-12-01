@@ -209,9 +209,9 @@
                                     <div class="position-relative">
                                      {% with primera_imagen=producto.primera_imagen_valida %}
                                         {% if primera_imagen %}
-                                            <img src="{{ primera_imagen.imagen.url }}" class="card-img-top" alt="{{ producto.nombre }}" style="height:250px;object-fit:cover;width:100%;">
+                                            <img src="{{ primera_imagen.imagen.url }}" class="card-img-top" loading="lazy" decoding="async" alt="{{ producto.nombre }}" style="height:250px;object-fit:cover;width:100%;">
                                         {% else %}
-                                            <img src="{% static 'productos/img/logo_default_practicasa.webp' %}" class="card-img-top" alt="{{ producto.nombre }}" style="height:250px;object-fit:cover;width:100%;">
+                                            <img src="{% static 'productos/img/logo_default_practicasa.webp' %}" class="card-img-top" loading="lazy" decoding="async" alt="{{ producto.nombre }}" style="height:250px;object-fit:cover;width:100%;">
                                         {% endif %}
                                     {% endwith %}
                                     <div class="position-absolute top-0 start-0 p-1 d-flex flex-wrap gap-1">

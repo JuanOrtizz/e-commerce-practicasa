@@ -49,21 +49,21 @@
     <div id="carouselHero" class="carousel slide shadow-sm rounded overflow-hidden" data-bs-ride="carousel">
         <div class="carousel-inner">
             <div class="carousel-item active position-relative">
-                <img src="{% static 'base/img/hero_1.webp' %}" class="d-block w-100 object-fit-cover hero-slide" alt="Ofertas de artículos para el hogar - Practicasa">
+                <img src="{% static 'base/img/hero_1.webp' %}" class="d-block w-100 object-fit-cover hero-slide" fetchpriority="high" decoding="async" alt="Ofertas de artículos para el hogar - Practicasa">
                 <div class="slogan-ofertas position-absolute top-0 start-0 bottom-0 end-0 d-flex flex-column justify-content-center align-items-center text-center p-3">
                     <h1 class="fw-bold text-white">Tu hogar, nuestra misión</h1>
                     <p class="text-white">Encontralo en Practicasa</p>
                 </div>
             </div>
             <div class="carousel-item position-relative">
-                <img src="{% static 'base/img/hero_2.webp' %}" class="d-block w-100 object-fit-cover hero-slide" alt="Nuevos ingresos de artículos para el hogar - Practicasa">
+                <img src="{% static 'base/img/hero_2.webp' %}" class="d-block w-100 object-fit-cover hero-slide" decoding="async" alt="Nuevos ingresos de artículos para el hogar - Practicasa">
                 <div class="slogan-ofertas position-absolute top-0 start-0 bottom-0 end-0 d-flex flex-column justify-content-center align-items-center text-center p-3">
                     <h2 class="fw-bold text-white">Tu hogar, nuestra misión</h2>
                     <p class="text-white">Encontralo en Practicasa</p>
                 </div>
             </div>
             <div class="carousel-item position-relative">
-                <img src="{% static 'base/img/hero_3.webp' %}" class="d-block w-100 object-fit-cover hero-slide" alt="Articulos para el hogar con envíos a todo el país - Practicasa">
+                <img src="{% static 'base/img/hero_3.webp' %}" class="d-block w-100 object-fit-cover hero-slide" decoding="async" alt="Articulos para el hogar con envíos a todo el país - Practicasa">
                 <div class="slogan-ofertas position-absolute top-0 start-0 bottom-0 end-0 d-flex flex-column justify-content-center align-items-center text-center p-3">
                     <h2 class="fw-bold text-white">Tu hogar, nuestra misión</h2>
                     <p class="text-white">Encontralo en Practicasa</p>
@@ -114,9 +114,9 @@
                                 <div class="position-relative">
                                     {% with primera_imagen=producto.primera_imagen_valida %}
                                         {% if primera_imagen %}
-                                            <img src="{{ primera_imagen.imagen.url }}" class="card-img-top" alt="{{ producto.nombre }}" style="height:250px;object-fit:cover;width:100%;">
+                                            <img src="{{ primera_imagen.imagen.url }}" class="card-img-top" loading="lazy" decoding="async" alt="{{ producto.nombre }}" style="height:250px;object-fit:cover;width:100%;">
                                         {% else %}
-                                            <img src="{% static 'productos/img/logo_default_practicasa.webp' %}" class="card-img-top" alt="{{ producto.nombre }}" style="height:250px;object-fit:cover;width:100%;">
+                                            <img src="{% static 'productos/img/logo_default_practicasa.webp' %}" class="card-img-top" loading="lazy" decoding="async" alt="{{ producto.nombre }}" style="height:250px;object-fit:cover;width:100%;">
                                         {% endif %}
                                     {% endwith %}
                                     <div class="position-absolute top-0 start-0 p-1 d-flex flex-wrap gap-1">
@@ -225,9 +225,9 @@
                                 <div class="position-relative">
                                     {% with primera_imagen=producto.primera_imagen_valida %}
                                         {% if primera_imagen %}
-                                            <img src="{{ primera_imagen.imagen.url }}" class="card-img-top" alt="{{ producto.nombre }}" style="height:250px;object-fit:cover;width:100%;">
+                                            <img src="{{ primera_imagen.imagen.url }}" class="card-img-top" loading="lazy" decoding="async" alt="{{ producto.nombre }}" style="height:250px;object-fit:cover;width:100%;">
                                         {% else %}
-                                            <img src="{% static 'productos/img/logo_default_practicasa.webp' %}" class="card-img-top" alt="{{ producto.nombre }}" style="height:250px;object-fit:cover;width:100%;">
+                                            <img src="{% static 'productos/img/logo_default_practicasa.webp' %}" class="card-img-top" loading="lazy" decoding="async" alt="{{ producto.nombre }}" style="height:250px;object-fit:cover;width:100%;">
                                         {% endif %}
                                     {% endwith %}
                                     <div class="position-absolute top-0 start-0 p-1 d-flex flex-wrap gap-1">
@@ -336,9 +336,9 @@
                                 <div class="position-relative">
                                     {% with primera_imagen=producto.primera_imagen_valida %}
                                         {% if primera_imagen %}
-                                            <img src="{{ primera_imagen.imagen.url }}" class="card-img-top" alt="{{ producto.nombre }}" style="height:250px;object-fit:cover;width:100%;">
+                                            <img src="{{ primera_imagen.imagen.url }}" class="card-img-top" loading="lazy" decoding="async" alt="{{ producto.nombre }}" style="height:250px;object-fit:cover;width:100%;">
                                         {% else %}
-                                            <img src="{% static 'productos/img/logo_default_practicasa.webp' %}" class="card-img-top" alt="{{ producto.nombre }}" style="height:250px;object-fit:cover;width:100%;">
+                                            <img src="{% static 'productos/img/logo_default_practicasa.webp' %}" class="card-img-top" loading="lazy" decoding="async" alt="{{ producto.nombre }}" style="height:250px;object-fit:cover;width:100%;">
                                         {% endif %}
                                     {% endwith %}
                                     <div class="position-absolute top-0 start-0 p-1 d-flex flex-wrap gap-1">
