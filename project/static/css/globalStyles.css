@@ -99,6 +99,37 @@ input[type=number] {
     color: gray !important;
 }
 
+.form-floating-select {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-floating-select > label {
+    order: -1;
+    position: static;
+    display: block;
+    height: auto;
+    padding: 0;
+    margin-bottom: 0.35rem;
+    transform: none;
+    opacity: 1;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--black) !important;
+}
+
+.form-floating-select:has(.is-invalid) {
+    border: none !important;
+}
+
+.form-floating-select:has(.is-invalid) .select-moderno-boton {
+    border-color: #dc3545 !important;
+}
+
+.form-floating-select > label::after {
+    display: none;
+}
+
 .form-floating > .form-control:focus ~ label,
 .form-floating > .form-control:not(:placeholder-shown) ~ label,
 .form-floating > .form-select:focus ~ label,
@@ -380,12 +411,22 @@ footer a {
 }
 
 .colored-toast.swal2-popup {
+    display: flex !important;
+    align-items: center;
+    gap: 0.55rem;
     width: 22rem;
     max-width: calc(100vw - 2rem);
+    padding: 0.65rem 0.9rem;
     overflow: hidden;
 }
 
-.colored-toast .swal2-title {
+.colored-toast.swal2-popup .swal2-title {
+    margin: 0;
+    padding: 0;
+    align-self: center;
+    flex: 1 1 auto;
+    font-size: var(--fs-sm);
+    line-height: 1.35;
     overflow-wrap: anywhere;
     word-break: break-word;
     max-width: 100%;
@@ -393,6 +434,13 @@ footer a {
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+}
+
+.colored-toast.swal2-popup .swal2-icon {
+    margin: 0;
+    align-self: center;
+    flex-shrink: 0;
+    transform: scale(0.85);
 }
 
 .form-control,

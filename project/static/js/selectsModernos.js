@@ -12,6 +12,8 @@ function crearSelectModerno(select) {
     if (select.closest('.select-moderno')) return
     if (select.multiple || select.size > 1) return
 
+    const contenedorFlotante = select.closest('.form-floating')
+
     const etiqueta = select.id
         ? document.querySelector(`label[for="${CSS.escape(select.id)}"]`)
         : null
@@ -23,6 +25,10 @@ function crearSelectModerno(select) {
 
     select.parentNode.insertBefore(contenedor, select)
     contenedor.appendChild(select)
+
+    if (contenedorFlotante) {
+        contenedorFlotante.classList.add('form-floating-select')
+    }
 
     select.dataset.selectModerno = 'listo'
     select.classList.add('select-moderno-nativo')
