@@ -99,6 +99,60 @@ document.addEventListener("DOMContentLoaded", () => {
             })
     })
 
+    const grillaCategorias = document.getElementById("categorias-index")
+    if (grillaCategorias) {
+        gsap.fromTo(grillaCategorias.querySelectorAll(".categoria-card"),
+            { y: 40, opacity: 0 },
+            {
+                y: 0,
+                opacity: 1,
+                duration: 0.6,
+                ease: "power3.out",
+                stagger: 0.06,
+                scrollTrigger: {
+                    trigger: grillaCategorias,
+                    start: "top 85%",
+                    once: true
+                }
+            })
+    }
+
+    const contactoIndex = document.querySelector(".contacto-index")
+    if (contactoIndex) {
+        gsap.fromTo(contactoIndex,
+            { y: 50, opacity: 0 },
+            {
+                y: 0,
+                opacity: 1,
+                duration: 0.8,
+                ease: "power3.out",
+                scrollTrigger: {
+                    trigger: contactoIndex,
+                    start: "top 85%",
+                    once: true
+                }
+            })
+
+        const accionesContacto = contactoIndex.querySelectorAll(".contacto-index-accion")
+        if (accionesContacto.length) {
+            gsap.fromTo(accionesContacto,
+                { y: 25, opacity: 0 },
+                {
+                    y: 0,
+                    opacity: 1,
+                    duration: 0.6,
+                    ease: "power3.out",
+                    stagger: 0.1,
+                    delay: 0.15,
+                    scrollTrigger: {
+                        trigger: contactoIndex,
+                        start: "top 85%",
+                        once: true
+                    }
+                })
+        }
+    }
+
     const trustItems = gsap.utils.toArray(".animacion-trust")
     if (trustItems.length) {
         gsap.fromTo(trustItems,
@@ -115,19 +169,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     once: true
                 }
             })
-    }
-
-    const carouselHero = document.getElementById("carouselHero")
-    if (carouselHero) {
-        const animarSlide = () => {
-            const imagen = carouselHero.querySelector(".carousel-item.active .hero-slide")
-            if (!imagen) return
-            gsap.fromTo(imagen,
-                { scale: 1.05 },
-                { scale: 1.2, duration: 3, ease: "power1.out", overwrite: true })
-        }
-        carouselHero.addEventListener("slid.bs.carousel", animarSlide)
-        animarSlide()
     }
 
 })

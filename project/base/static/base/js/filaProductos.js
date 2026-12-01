@@ -45,4 +45,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
         actualizarEstado()
     })
+
+    const btnCategorias = document.getElementById('btn-ver-categorias')
+    const grillaCategorias = document.getElementById('categorias-index')
+
+    if (btnCategorias && grillaCategorias) {
+        btnCategorias.addEventListener('click', () => {
+            const expandido = grillaCategorias.classList.toggle('is-expanded')
+            btnCategorias.setAttribute('aria-expanded', String(expandido))
+            btnCategorias.textContent = expandido
+                ? 'Ver menos'
+                : 'Ver todas las categorías'
+        })
+    }
 })
