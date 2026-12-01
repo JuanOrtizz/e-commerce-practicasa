@@ -1,4 +1,5 @@
 gsap.registerPlugin(ScrollTrigger)
+ScrollTrigger.config({ ignoreMobileResize: true })
 
 document.addEventListener("DOMContentLoaded", () => {
 
@@ -12,6 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
             rotation: 360,       // Gira 360 grados
             duration: 1,         // Tarda 2 segundos
             ease: "bounce.out",   // Efecto de rebote al final
+            clearProps: "transform",
             scrollTrigger: {
                 trigger: ".animacion-caida-y",
                 start: "top 95%",
@@ -29,6 +31,7 @@ document.addEventListener("DOMContentLoaded", () => {
             scale: 1,
             opacity: 1,
             duration: 1,
+            clearProps: "transform,opacity",
             scrollTrigger: {
                 trigger: ".animacion-aparicion-escalada",
                 start: "top 95%",
@@ -59,7 +62,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 y: 0,
                 opacity: 1,
                 duration: 1,
-                ease: "power3.out"
+                ease: "power3.out",
+                clearProps: "transform,opacity"
              }
         )
     }
@@ -75,6 +79,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 duration: 0.7,
                 ease: "power3.out",
                 stagger: 0.08,
+                clearProps: "transform,opacity",
+                onStart: () => (fila.style.pointerEvents = "none"),
+                onComplete: () => (fila.style.pointerEvents = ""),
                 scrollTrigger: {
                     trigger: fila,
                     start: "top 85%",
@@ -91,6 +98,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 opacity: 1,
                 duration: 0.6,
                 ease: "power2.out",
+                clearProps: "transform,opacity",
                 scrollTrigger: {
                     trigger: titulo,
                     start: "top 90%",
@@ -109,6 +117,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 duration: 0.6,
                 ease: "power3.out",
                 stagger: 0.06,
+                clearProps: "transform,opacity",
                 scrollTrigger: {
                     trigger: grillaCategorias,
                     start: "top 85%",
@@ -126,6 +135,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 opacity: 1,
                 duration: 0.8,
                 ease: "power3.out",
+                clearProps: "transform,opacity",
                 scrollTrigger: {
                     trigger: contactoIndex,
                     start: "top 85%",
@@ -144,6 +154,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     ease: "power3.out",
                     stagger: 0.1,
                     delay: 0.15,
+                    clearProps: "transform,opacity",
                     scrollTrigger: {
                         trigger: contactoIndex,
                         start: "top 85%",
@@ -163,6 +174,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 duration: 0.7,
                 ease: "power3.out",
                 stagger: 0.15,
+                clearProps: "transform,opacity",
                 scrollTrigger: {
                     trigger: trustItems[0],
                     start: "top 85%",
@@ -170,5 +182,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             })
     }
+
+    window.addEventListener("load", () => ScrollTrigger.refresh())
 
 })
