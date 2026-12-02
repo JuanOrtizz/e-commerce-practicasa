@@ -1506,7 +1506,7 @@ def test_mis_compras_muestra_solo_las_ventas_del_usuario(client_logueado, usuari
     assert 'Pendientes (1)' in contenido
     assert 'mis_compras.css' in contenido
     assert 'mis-compras-card' in contenido
-    assert 'mis-compras-portada' in contenido
+    assert 'mis-compras-portada' not in contenido
     assert 'mis-compras-estado-icon">schedule' in contenido
     assert 'mis-compras-item' in contenido
     assert 'ventas-resumen-item-last' not in contenido
@@ -1560,7 +1560,7 @@ def test_mis_compras_resumen_muestra_primer_producto_y_cantidad(client_logueado,
     contenido = client_logueado.get('/ventas/mis-compras/').content.decode()
 
     assert 'Camiseta básica y 1 producto más' in contenido
-    assert 'mis-compras-portada' in contenido
+    assert 'mis-compras-portada' not in contenido
 
 
 @pytest.mark.django_db
@@ -1659,7 +1659,7 @@ def test_mis_compras_cancelacion_segun_estado_y_metodo_pago(client_logueado, usu
     bloque = contenido[inicio:contenido.index('</article>', inicio)]
     assert 'Solicitar cancelación' not in bloque
     assert 'text-bg-success' in contenido
-    assert 'text-bg-secondary' in contenido
+    assert 'text-bg-danger' in contenido
     assert 'Pendientes (2)' in contenido
     assert 'Confirmados (1)' in contenido
     assert 'Cancelados (1)' in contenido
