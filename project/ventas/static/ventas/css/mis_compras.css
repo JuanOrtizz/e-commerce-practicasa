@@ -9,13 +9,6 @@
     border-color: rgba(162, 86, 48, 0.3);
 }
 
-.mis-compras-portada {
-    width: 40px;
-    height: 40px;
-    object-fit: cover;
-    border-radius: 8px;
-}
-
 .mis-compras-resumen {
     font-size: 0.9rem;
     overflow-wrap: anywhere;

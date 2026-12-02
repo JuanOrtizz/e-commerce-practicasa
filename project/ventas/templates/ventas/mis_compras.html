@@ -17,7 +17,7 @@
             {% if grupo.compras %}
                 <section class="mb-4">
                     <div class="d-flex align-items-center gap-2 mb-2">
-                        <span class="badge rounded-pill d-inline-flex align-items-center gap-1 px-3 py-2 {% if grupo.estado == 'pendiente' %}text-bg-warning{% elif grupo.estado == 'confirmada' %}text-bg-success{% else %}text-bg-secondary{% endif %}">
+                        <span class="badge rounded-pill d-inline-flex align-items-center gap-1 px-3 py-2 {% if grupo.estado == 'pendiente' %}text-bg-warning{% elif grupo.estado == 'confirmada' %}text-bg-success{% else %}text-bg-danger{% endif %}">
                             <span class="material-symbols-outlined mis-compras-estado-icon">{% if grupo.estado == 'pendiente' %}schedule{% elif grupo.estado == 'confirmada' %}check_circle{% else %}cancel{% endif %}</span>
                             {% if grupo.estado == 'pendiente' %}Pendientes{% elif grupo.estado == 'confirmada' %}Confirmados{% else %}Cancelados{% endif %} ({{ grupo.compras|length }})
                         </span>
@@ -26,10 +26,7 @@
                         {% for compra in grupo.compras %}
                             <article class="ventas-paso mis-compras-card">
                                 <button type="button" class="mis-compras-toggle w-100 d-flex flex-wrap justify-content-between align-items-center gap-3 text-start collapsed" data-bs-toggle="collapse" data-bs-target="#pedido-{{ compra.venta.id }}" aria-expanded="false" aria-controls="pedido-{{ compra.venta.id }}">
-                                    <span class="d-flex align-items-center gap-3">
-                                        {% if compra.producto_principal %}
-                                            <img src="{{ compra.producto_principal.imagen_url }}" alt="{{ compra.producto_principal.nombre }}" class="mis-compras-portada flex-shrink-0">
-                                        {% endif %}
+                                    <span class="d-flex align-items-center">
                                         <span>
                                             <span class="d-block fw-bold">Pedido #{{ compra.venta.id }}</span>
                                             <span class="d-block mis-compras-resumen">{{ compra.producto_principal.nombre }}{% if compra.cantidad_items > 1 %}{% with restantes=compra.cantidad_items|add:-1 %} y {{ restantes }} producto{{ restantes|pluralize }} más{% endwith %}{% endif %}</span>
