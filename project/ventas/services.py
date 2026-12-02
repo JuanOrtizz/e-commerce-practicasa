@@ -7,7 +7,6 @@ from django.conf import settings
 from django.db import transaction
 from django.db.models import F
 from django.template.loader import render_to_string
-from django.templatetags.static import static
 from django.utils import timezone
 from project.services import enviar_email
 from carrito.services import (
@@ -184,20 +183,14 @@ def _producto_principal_service(venta):
     item = next(iter(venta.items.all()), None)
     if item is None:
         return None
-    imagen = item.producto.primera_imagen_valida
     return {
         'nombre': item.nombre_producto or item.producto.nombre,
-        'imagen_url': (
-            imagen.imagen.url
-            if imagen
-            else static('productos/img/logo_default_practicasa.webp')
-        ),
     }
 
 def get_mis_compras_service(usuario):
     ventas = (
         VentaModel.objects.filter(usuario=usuario)
-        .prefetch_related('items__producto__imagenes', 'pagos')
+        .prefetch_related('items__producto__imagenes')
         .order_by('-created_at')
     )
     compras = [
