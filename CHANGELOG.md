@@ -1,7 +1,7 @@
 # Changelog
 ---
 
-## [v0.22.0] - 2026-12-01
+## [v0.23.0] - 2026-12-04
 ### Rama: feature/r2-storage
 #### Features
 - Agrego la sección de Categorías al index con todas las categorías en orden alfabético, cards rectangulares centradas y botón "Ver todas las categorías" cuando hay más de 8
