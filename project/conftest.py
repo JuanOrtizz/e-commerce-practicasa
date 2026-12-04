@@ -10,3 +10,16 @@ def _configuracion_email_tests():
         EMAIL_COMERCIO='comercio@example.com',
     ):
         yield
+
+
+@pytest.fixture(autouse=True)
+def _media_aislada(tmp_path, settings):
+    settings.MEDIA_ROOT = tmp_path / 'media'
+    settings.MEDIA_URL = '/media/'
+    settings.STORAGES = {
+        **settings.STORAGES,
+        'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+        'staticfiles': {
+            'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage',
+        },
+    }

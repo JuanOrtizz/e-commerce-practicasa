@@ -25,6 +25,7 @@
 #### Tests
 - Agrego tests de categorías ordenadas, producto repetible entre secciones y render condicional del index
 - Agrego tests de los datos de contacto y de la normalización del link de Google Maps
+- Aíslo la media y los estáticos de los tests en un directorio temporal y en el storage local, para que no escriban en R2 ni en media/ y no dependan de collectstatic
 #### Docs
 - Actualizo CHANGELOG.md con v0.22.0
 ---
