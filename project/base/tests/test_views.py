@@ -3,11 +3,55 @@ from django.core import mail
 from django.test.utils import override_settings
 from django.urls import reverse
 from base.models import ConsultaModel
+from productos.models import CategoriaModel
 
 @pytest.mark.django_db
 def test_index_status_200(client):
     response = client.get(reverse('index'))
     assert response.status_code == 200
+
+
+@pytest.mark.django_db
+def test_index_muestra_categorias(client):
+    CategoriaModel.objects.create(nombre='Cocina', slug='cocina')
+    response = client.get(reverse('index'))
+    html = response.content.decode()
+    assert 'Categorías' in html
+    assert 'Cocina' in html
+
+
+@pytest.mark.django_db
+def test_index_oculta_secciones_sin_productos(client):
+    response = client.get(reverse('index'))
+    html = response.content.decode()
+    assert '>Destacados<' not in html
+    assert '>Ofertas<' not in html
+    assert '>Última unidad<' not in html
+    assert 'No hay productos' not in html
+    assert 'No hay ofertas' not in html
+
+
+@pytest.mark.django_db
+def test_index_muestra_ver_todas_solo_con_mas_de_ocho_categorias(client):
+    for indice in range(8):
+        CategoriaModel.objects.create(
+            nombre=f'Categoria {indice}', slug=f'categoria-{indice}'
+        )
+    response = client.get(reverse('index'))
+    assert 'Ver todas las categorías' not in response.content.decode()
+
+    CategoriaModel.objects.create(nombre='Categoria 9', slug='categoria-9')
+    response = client.get(reverse('index'))
+    assert 'Ver todas las categorías' in response.content.decode()
+
+
+@pytest.mark.django_db
+def test_index_muestra_panel_de_contacto(client):
+    response = client.get(reverse('index'))
+    html = response.content.decode()
+    assert '¿Te ayudamos a elegir?' in html
+    assert reverse('contacto') in html
+    assert 'https://wa.me/' in html
 
 
 @pytest.mark.django_db

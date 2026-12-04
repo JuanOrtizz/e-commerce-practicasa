@@ -1,5 +1,25 @@
 import pytest
 
+from seo.context_processors import _mapa_link
+
+
+def test_mapa_link_convierte_embed_en_enlace_de_direcciones():
+    url = _mapa_link({
+        'mapa_url': 'https://www.google.com/maps/embed/v1/place?key=abc&q=Practicasa+Nogoya',
+    })
+    assert url == (
+        'https://www.google.com/maps/dir/?api=1&destination=Practicasa+Nogoya'
+    )
+
+
+def test_mapa_link_usa_direccion_si_no_hay_url():
+    url = _mapa_link({
+        'direccion': 'San Martin 123',
+        'ciudad': 'Nogoyá',
+        'nombre': 'Practicasa',
+    })
+    assert url.startswith('https://www.google.com/maps/dir/?api=1&destination=')
+
 
 @pytest.mark.django_db
 def test_robots_txt(client):

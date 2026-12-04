@@ -47,12 +47,20 @@
         <span class="material-symbols-outlined flecha-filtros">expand_more</span>
     </button>
 
-    <div class="row justify-content-between">
-        <aside id="collapseFiltros" class="col-lg-2 collapse d-lg-block p-3 card-filtros">
-            <form method="get" id="form-filtros">
-                <div class="mb-3">
-                    <h6 class="fw-bold">Ordenar por:</h6>
-                    <select class="form-select form-select-sm" name="orden" form="form-filtros">
+    <div class="row justify-content-between g-3 g-lg-4">
+        <aside id="collapseFiltros" class="col-lg-3 collapse d-lg-block card-filtros align-self-start">
+            <form method="get" id="form-filtros" class="filtros-form">
+                <div class="filtro-acciones">
+                    <a class="btn btn-enviar btn-limpiar-filtros w-100 text-white fw-bold" href="{{ request.path }}">
+                        Limpiar filtros
+                    </a>
+                </div>
+
+                <div class="filtro-seccion">
+                    <h6 class="filtro-titulo">
+                        Ordenar por
+                    </h6>
+                    <select class="form-select filtro-select" name="orden" form="form-filtros">
                         <option value="-created_at"{% if request.GET.orden == '-created_at' or not request.GET.orden %} selected{% endif %}>Más nuevos</option>
                         <option value="precio_transferencia_final"{% if request.GET.orden == 'precio_transferencia_final' %} selected{% endif %}>Precio: menor a mayor</option>
                         <option value="-precio_transferencia_final"{% if request.GET.orden == '-precio_transferencia_final' %} selected{% endif %}>Precio: mayor a menor</option>
@@ -61,99 +69,133 @@
                     </select>
                 </div>
 
-                <div class="mb-3">
-                    <h6 class="fw-bold">Categoría</h6>
-                    <div class="form-check px-0">
-                        <a href="{% url 'productos' %}{% if query_params_filtros %}?{{ query_params_filtros }}{% endif %}" class="text-decoration-none fw-normal text-black{% if not request.GET.categoria %} fw-bold input-filtro{% endif %}">| Todas</a>
-                    </div>
-                    {% for cat in todas_categorias %}
-                        <div class="form-check px-0">
+                <div class="filtro-seccion">
+                    <h6 class="filtro-titulo">
+                        Categoría
+                    </h6>
+                    <div class="filtro-lista">
+                        <a href="{% url 'productos' %}{% if query_params_filtros %}?{{ query_params_filtros }}{% endif %}" class="filtro-link{% if not request.GET.categoria %} is-activo{% endif %}">Todas</a>
+                        {% for cat in todas_categorias %}
                             {% if request.GET.categoria == cat.slug %}
-                                <span class="fw-bold input-filtro">| {{ cat.nombre }}</span>
+                                <span class="filtro-link is-activo">{{ cat.nombre }}</span>
                             {% else %}
-                                <a href="{% url 'productos_por_categoria' cat.slug %}{% if query_params_filtros %}?{{ query_params_filtros }}{% endif %}" class="text-decoration-none fw-normal text-black">| {{ cat.nombre }}</a>
+                                <a href="{% url 'productos_por_categoria' cat.slug %}{% if query_params_filtros %}?{{ query_params_filtros }}{% endif %}" class="filtro-link">{{ cat.nombre }}</a>
                             {% endif %}
-                        </div>
-                    {% endfor %}
+                        {% endfor %}
+                    </div>
                 </div>
 
                 {% if subcategorias_disponibles %}
-                <div class="mb-3">
-                    <h6 class="fw-bold">Subcategoría</h6>
-                    <div class="form-check px-0">
-                        <a href="{% url 'productos_por_categoria' request.GET.categoria %}{% if query_params_filtros %}?{{ query_params_filtros }}{% endif %}" class="text-decoration-none fw-normal text-black {% if not request.GET.subcategoria %} fw-bold input-filtro{% endif %}">| Todas</a>
-                    </div>
-                    {% for subcat in subcategorias_disponibles %}
-                        <div class="form-check px-0">
+                <div class="filtro-seccion">
+                    <h6 class="filtro-titulo">
+                        Subcategoría
+                    </h6>
+                    <div class="filtro-lista">
+                        <a href="{% url 'productos_por_categoria' request.GET.categoria %}{% if query_params_filtros %}?{{ query_params_filtros }}{% endif %}" class="filtro-link{% if not request.GET.subcategoria %} is-activo{% endif %}">Todas</a>
+                        {% for subcat in subcategorias_disponibles %}
                             {% if request.GET.subcategoria == subcat.slug %}
-                                <span class="fw-bold input-filtro">| {{ subcat.nombre }}</span>
+                                <span class="filtro-link is-activo">{{ subcat.nombre }}</span>
                             {% else %}
-                                <a href="{% url 'productos_por_subcategoria' request.GET.categoria subcat.slug %}{% if query_params_filtros %}?{{ query_params_filtros }}{% endif %}" class="text-decoration-none fw-normal text-black">| {{ subcat.nombre }}</a>
+                                <a href="{% url 'productos_por_subcategoria' request.GET.categoria subcat.slug %}{% if query_params_filtros %}?{{ query_params_filtros }}{% endif %}" class="filtro-link">{{ subcat.nombre }}</a>
                             {% endif %}
-                        </div>
-                    {% endfor %}
+                        {% endfor %}
+                    </div>
                 </div>
                 {% endif %}
 
-                <div class="mb-3">
-                    <h6 class="fw-bold">Precio</h6>
-                    <div class="d-flex flex-column gap-2">
-                        <input class="form-control form-control-sm" type="number" name="precio_min" placeholder="Min" min="0" value="{{ request.GET.precio_min }}">
-                        <input class="form-control form-control-sm" type="number" name="precio_max" placeholder="Max" min="0" value="{{ request.GET.precio_max }}">
-                        <button type="button" class="btn btn-enviar btn-sm width-auto align-self-start px-2 fw-bold text-white">Aplicar</button>
+                <div class="filtro-seccion">
+                    <h6 class="filtro-titulo">
+                        Precio
+                    </h6>
+                    <div class="filtro-rango{% if precio_rango.deshabilitado %} is-disabled{% endif %}"
+                         data-min="{{ precio_rango.min }}"
+                         data-max="{{ precio_rango.max }}">
+                        <div class="filtro-rango-valores">
+                            <span class="filtro-rango-valor" data-rango-valor="min">${{ precio_rango.actual_min|format_price }}</span>
+                            <span class="filtro-rango-guion">—</span>
+                            <span class="filtro-rango-valor" data-rango-valor="max">${{ precio_rango.actual_max|format_price }}</span>
+                        </div>
+                        <div class="filtro-rango-pista">
+                            <div class="filtro-rango-relleno" data-rango-relleno></div>
+                            <input class="filtro-rango-input" type="range" data-rango="min"
+                                   aria-label="Precio mínimo"
+                                   min="{{ precio_rango.min }}" max="{{ precio_rango.max }}"
+                                   step="{{ precio_rango.paso }}" value="{{ precio_rango.actual_min }}"
+                                   {% if precio_rango.deshabilitado %}disabled{% endif %}>
+                            <input class="filtro-rango-input" type="range" data-rango="max"
+                                   aria-label="Precio máximo"
+                                   min="{{ precio_rango.min }}" max="{{ precio_rango.max }}"
+                                   step="{{ precio_rango.paso }}" value="{{ precio_rango.actual_max }}"
+                                   {% if precio_rango.deshabilitado %}disabled{% endif %}>
+                        </div>
+                        <input type="hidden" name="precio_min" value="{{ precio_rango.oculto_min }}">
+                        <input type="hidden" name="precio_max" value="{{ precio_rango.oculto_max }}">
                     </div>
                 </div>
 
-                <div class="mb-3">
-                    <h6 class="fw-bold">Color</h6>
-                    {% for color in todos_colores %}
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="color" value="{{ color.id }}" id="color{{ color.id }}"{% if color.id|stringformat:'d' in colores_seleccionados %} checked{% endif %}>
-                            <label class="form-check-label d-flex align-items-center gap-2" for="color{{ color.id }}">
-                                <span class="d-inline-block rounded-circle" style="width:14px;height:14px;background-color:{{ color.codigo_hex }};border:1px solid #adb5bd;"></span>
-                                {{ color.nombre }}
+                <div class="filtro-seccion">
+                    <h6 class="filtro-titulo">
+                        Color
+                    </h6>
+                    <div class="filtro-chips">
+                        {% for color in todos_colores %}
+                            <label class="filtro-chip" for="color{{ color.id }}">
+                                <input class="filtro-chip-input" type="checkbox" name="color" value="{{ color.id }}" id="color{{ color.id }}"{% if color.id|stringformat:'d' in colores_seleccionados %} checked{% endif %}>
+                                <span class="filtro-chip-contenido">
+                                    <span class="filtro-color" style="background-color:{{ color.codigo_hex }};"></span>
+                                    {{ color.nombre }}
+                                </span>
                             </label>
-                        </div>
-                    {% endfor %}
-                </div>
-
-                <div class="mb-3">
-                    <h6 class="fw-bold">Medida</h6>
-                    {% for medida in todas_medidas %}
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="medida" value="{{ medida.id }}" id="medida{{ medida.id }}"{% if medida.id|stringformat:'d' in medidas_seleccionados %} checked{% endif %}>
-                            <label class="form-check-label" for="medida{{ medida.id }}">{{ medida.nombre }}</label>
-                        </div>
-                    {% endfor %}
-                </div>
-
-                <div class="mb-3">
-                    <h6 class="fw-bold">Promociones</h6>
-                    <div class="form-check">
-                        <input class="form-check-input" type="radio" name="promocion" value="" id="promoTodas"{% if not request.GET.promocion %} checked{% endif %}>
-                        <label class="form-check-label" for="promoTodas">Sin Filtro</label>
+                        {% endfor %}
                     </div>
-                    {% for key, label in promociones_choices %}
-                        <div class="form-check">
-                            <input class="form-check-input" type="radio" name="promocion" value="{{ key }}" id="promo{{ key }}"{% if request.GET.promocion == key %} checked{% endif %}>
-                            <label class="form-check-label" for="promo{{ key }}">{{ label }}</label>
-                        </div>
-                    {% endfor %}
                 </div>
 
-                <div class="mb-3">
-                    <h6 class="fw-bold">Etiquetas</h6>
-                    {% for tag in tags_disponibles %}
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="tag" value="{{ tag.nombre }}" id="tag{{ tag.id }}"{% if tag.nombre in tags_seleccionados %} checked{% endif %}>
-                            <label class="form-check-label" for="tag{{ tag.id }}">{{ tag.get_nombre_display }}</label>
-                        </div>
-                    {% endfor %}
+                <div class="filtro-seccion">
+                    <h6 class="filtro-titulo">
+                        Medida
+                    </h6>
+                    <div class="filtro-chips">
+                        {% for medida in todas_medidas %}
+                            <label class="filtro-chip" for="medida{{ medida.id }}">
+                                <input class="filtro-chip-input" type="checkbox" name="medida" value="{{ medida.id }}" id="medida{{ medida.id }}"{% if medida.id|stringformat:'d' in medidas_seleccionados %} checked{% endif %}>
+                                <span class="filtro-chip-contenido">{{ medida.nombre }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
                 </div>
 
-                <div class="d-flex flex-column gap-2">
-                    <a class="btn btn-enviar w-100 text-white fw-bold" href="{{ request.path }}">Limpiar filtros</a>
+                <div class="filtro-seccion">
+                    <h6 class="filtro-titulo">
+                        Promociones
+                    </h6>
+                    <div class="filtro-chips">
+                        <label class="filtro-chip" for="promoTodas">
+                            <input class="filtro-chip-input" type="radio" name="promocion" value="" id="promoTodas"{% if not request.GET.promocion %} checked{% endif %}>
+                            <span class="filtro-chip-contenido">Sin filtro</span>
+                        </label>
+                        {% for key, label in promociones_choices %}
+                            <label class="filtro-chip" for="promo{{ key }}">
+                                <input class="filtro-chip-input" type="radio" name="promocion" value="{{ key }}" id="promo{{ key }}"{% if request.GET.promocion == key %} checked{% endif %}>
+                                <span class="filtro-chip-contenido">{{ label }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
                 </div>
+
+                <div class="filtro-seccion">
+                    <h6 class="filtro-titulo">
+                        Etiquetas
+                    </h6>
+                    <div class="filtro-chips">
+                        {% for tag in tags_disponibles %}
+                            <label class="filtro-chip" for="tag{{ tag.id }}">
+                                <input class="filtro-chip-input" type="checkbox" name="tag" value="{{ tag.nombre }}" id="tag{{ tag.id }}"{% if tag.nombre in tags_seleccionados %} checked{% endif %}>
+                                <span class="filtro-chip-contenido">{{ tag.get_nombre_display }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </div>
+
             </form>
         </aside>
 
@@ -167,9 +209,9 @@
                                     <div class="position-relative">
                                      {% with primera_imagen=producto.primera_imagen_valida %}
                                         {% if primera_imagen %}
-                                            <img src="{{ primera_imagen.imagen.url }}" class="card-img-top" alt="{{ producto.nombre }}" style="height:250px;object-fit:cover;width:100%;">
+                                            <img src="{{ primera_imagen.imagen.url }}" class="card-img-top" loading="lazy" decoding="async" alt="{{ producto.nombre }}" style="height:250px;object-fit:cover;width:100%;">
                                         {% else %}
-                                            <img src="{% static 'productos/img/logo_default_practicasa.webp' %}" class="card-img-top" alt="{{ producto.nombre }}" style="height:250px;object-fit:cover;width:100%;">
+                                            <img src="{% static 'productos/img/logo_default_practicasa.webp' %}" class="card-img-top" loading="lazy" decoding="async" alt="{{ producto.nombre }}" style="height:250px;object-fit:cover;width:100%;">
                                         {% endif %}
                                     {% endwith %}
                                     <div class="position-absolute top-0 start-0 p-1 d-flex flex-wrap gap-1">

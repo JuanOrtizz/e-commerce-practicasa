@@ -6,6 +6,7 @@ from django_ratelimit.decorators import ratelimit
 from .forms import ConsultaForm
 from project.services import enviar_email
 from .services import (
+    obtener_categorias,
     obtener_productos_destacados,
     obtener_productos_en_oferta,
     obtener_productos_ultima_unidad,
@@ -18,6 +19,7 @@ def index(request):
     destacados = obtener_productos_destacados()
     oferta = obtener_productos_en_oferta()
     ultima_unidad = obtener_productos_ultima_unidad()
+
     set_stock_restante_productos(request.user, destacados)
     set_stock_restante_productos(request.user, oferta)
     set_stock_restante_productos(request.user, ultima_unidad)
@@ -25,6 +27,7 @@ def index(request):
         'destacados': destacados,
         'oferta': oferta,
         'ultima_unidad': ultima_unidad,
+        'categorias': obtener_categorias(),
     })
 
 def cambios_y_devoluciones(request):
@@ -56,7 +59,6 @@ def contacto(request):
                 'asunto': 'Consulta en la web | Practicasa',
                 'mensaje': consulta.mensaje,
                 'fecha': timezone.localtime(timezone.now()).strftime('%d/%m/%Y %H:%M'),
-                'logo_url': request.build_absolute_uri('/static/img/logo_practicasa.png'),
             }
             html = render_to_string('email/email_consulta.html', context)
             enviar_email(

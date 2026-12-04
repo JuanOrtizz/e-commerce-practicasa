@@ -49,21 +49,21 @@
     <div id="carouselHero" class="carousel slide shadow-sm rounded overflow-hidden" data-bs-ride="carousel">
         <div class="carousel-inner">
             <div class="carousel-item active position-relative">
-                <img src="{% static 'base/img/hero_1.webp' %}" class="d-block w-100 object-fit-cover hero-slide" alt="Ofertas de artículos para el hogar - Practicasa">
+                <img src="{% static 'base/img/hero_1.webp' %}" class="d-block w-100 object-fit-cover hero-slide" fetchpriority="high" decoding="async" alt="Ofertas de artículos para el hogar - Practicasa">
                 <div class="slogan-ofertas position-absolute top-0 start-0 bottom-0 end-0 d-flex flex-column justify-content-center align-items-center text-center p-3">
                     <h1 class="fw-bold text-white">Tu hogar, nuestra misión</h1>
                     <p class="text-white">Encontralo en Practicasa</p>
                 </div>
             </div>
             <div class="carousel-item position-relative">
-                <img src="{% static 'base/img/hero_2.webp' %}" class="d-block w-100 object-fit-cover hero-slide" alt="Nuevos ingresos de artículos para el hogar - Practicasa">
+                <img src="{% static 'base/img/hero_2.webp' %}" class="d-block w-100 object-fit-cover hero-slide" decoding="async" alt="Nuevos ingresos de artículos para el hogar - Practicasa">
                 <div class="slogan-ofertas position-absolute top-0 start-0 bottom-0 end-0 d-flex flex-column justify-content-center align-items-center text-center p-3">
                     <h2 class="fw-bold text-white">Tu hogar, nuestra misión</h2>
                     <p class="text-white">Encontralo en Practicasa</p>
                 </div>
             </div>
             <div class="carousel-item position-relative">
-                <img src="{% static 'base/img/hero_3.webp' %}" class="d-block w-100 object-fit-cover hero-slide" alt="Articulos para el hogar con envíos a todo el país - Practicasa">
+                <img src="{% static 'base/img/hero_3.webp' %}" class="d-block w-100 object-fit-cover hero-slide" decoding="async" alt="Articulos para el hogar con envíos a todo el país - Practicasa">
                 <div class="slogan-ofertas position-absolute top-0 start-0 bottom-0 end-0 d-flex flex-column justify-content-center align-items-center text-center p-3">
                     <h2 class="fw-bold text-white">Tu hogar, nuestra misión</h2>
                     <p class="text-white">Encontralo en Practicasa</p>
@@ -77,10 +77,32 @@
         </div>
     </div>
 
-    <section class="my-5">
+    {% if categorias %}
+    <section class="my-5 seccion-index">
+        <h3 class="fw-bold mb-3 titulo-apartado animacion-titulo text-center">Categorías</h3>
+        <div class="categorias-index" id="categorias-index">
+            {% for categoria in categorias %}
+                <a href="{% url 'productos_por_categoria' categoria.slug %}"
+                   class="categoria-card{% if forloop.counter > 8 %} categoria-oculta{% endif %}">
+                    <span class="categoria-card-nombre">{{ categoria.nombre }}</span>
+                </a>
+            {% endfor %}
+        </div>
+        {% if categorias|length > 8 %}
+            <div class="text-center mt-3">
+                <button class="btn-ver-categorias" type="button" id="btn-ver-categorias"
+                        aria-expanded="false" aria-controls="categorias-index">
+                    Ver todas las categorías
+                </button>
+            </div>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    {% if destacados %}
+    <section class="my-5 seccion-index">
         <h3 class="fw-bold mb-3 titulo-apartado animacion-titulo text-center">Destacados</h3>
-        {% if destacados %}
-            <div class="d-flex align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2">
                 <button class="btn-flecha-fila d-none d-lg-flex align-items-center justify-content-center flex-shrink-0 rounded-circle bg-white" type="button" data-fila="fila-destacados" data-direccion="-1" aria-label="Destacados anteriores">
                     <span class="material-symbols-outlined">chevron_left</span>
                 </button>
@@ -92,9 +114,9 @@
                                 <div class="position-relative">
                                     {% with primera_imagen=producto.primera_imagen_valida %}
                                         {% if primera_imagen %}
-                                            <img src="{{ primera_imagen.imagen.url }}" class="card-img-top" alt="{{ producto.nombre }}" style="height:250px;object-fit:cover;width:100%;">
+                                            <img src="{{ primera_imagen.imagen.url }}" class="card-img-top" loading="lazy" decoding="async" alt="{{ producto.nombre }}" style="height:250px;object-fit:cover;width:100%;">
                                         {% else %}
-                                            <img src="{% static 'productos/img/logo_default_practicasa.webp' %}" class="card-img-top" alt="{{ producto.nombre }}" style="height:250px;object-fit:cover;width:100%;">
+                                            <img src="{% static 'productos/img/logo_default_practicasa.webp' %}" class="card-img-top" loading="lazy" decoding="async" alt="{{ producto.nombre }}" style="height:250px;object-fit:cover;width:100%;">
                                         {% endif %}
                                     {% endwith %}
                                     <div class="position-absolute top-0 start-0 p-1 d-flex flex-wrap gap-1">
@@ -118,7 +140,7 @@
                                     </div>
                                 </div>
                                 <div class="card-body d-flex flex-column">
-                                    <h6 class="card-title" style="min-height: 1rem;">{{ producto.nombre|truncatechars:50 }}</h6>
+                                    <h6 class="card-title">{{ producto.nombre|truncatechars:50 }}</h6>
                                     {% if producto.promocion %}
                                         <span class="badge bg-danger mb-1 align-self-start">
                                             {% if producto.tiene_promocion_porcentaje %}
@@ -174,24 +196,24 @@
                         </div>
                     </div>
                 {% endfor %}
+                    {% if destacados|length > 4 %}
                     <a href="{% url 'productos' %}?tag=destacado" class="ver-mas animacion-card rounded-3 text-decoration-none d-flex flex-column justify-content-center align-items-center gap-1" aria-label="Ver más destacados">
                         <span class="fw-bold">Ver más</span>
                         <span class="material-symbols-outlined fs-2">arrow_forward</span>
                     </a>
+                    {% endif %}
                 </div>
                 <button class="btn-flecha-fila d-none d-lg-flex align-items-center justify-content-center flex-shrink-0 rounded-circle bg-white" type="button" data-fila="fila-destacados" data-direccion="1" aria-label="Destacados siguientes">
                     <span class="material-symbols-outlined">chevron_right</span>
                 </button>
             </div>
-        {% else %}
-            <p class="text-muted">No hay productos destacados por el momento.</p>
-        {% endif %}
     </section>
+    {% endif %}
 
-    <section class="my-5">
+    {% if ultima_unidad %}
+    <section class="my-5 seccion-index">
         <h3 class="fw-bold mb-3 titulo-apartado animacion-titulo text-center">Última unidad</h3>
-        {% if ultima_unidad %}
-            <div class="d-flex align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2">
                 <button class="btn-flecha-fila d-none d-lg-flex align-items-center justify-content-center flex-shrink-0 rounded-circle bg-white" type="button" data-fila="fila-ultima-unidad" data-direccion="-1" aria-label="Última unidad anteriores">
                     <span class="material-symbols-outlined">chevron_left</span>
                 </button>
@@ -203,9 +225,9 @@
                                 <div class="position-relative">
                                     {% with primera_imagen=producto.primera_imagen_valida %}
                                         {% if primera_imagen %}
-                                            <img src="{{ primera_imagen.imagen.url }}" class="card-img-top" alt="{{ producto.nombre }}" style="height:250px;object-fit:cover;width:100%;">
+                                            <img src="{{ primera_imagen.imagen.url }}" class="card-img-top" loading="lazy" decoding="async" alt="{{ producto.nombre }}" style="height:250px;object-fit:cover;width:100%;">
                                         {% else %}
-                                            <img src="{% static 'productos/img/logo_default_practicasa.webp' %}" class="card-img-top" alt="{{ producto.nombre }}" style="height:250px;object-fit:cover;width:100%;">
+                                            <img src="{% static 'productos/img/logo_default_practicasa.webp' %}" class="card-img-top" loading="lazy" decoding="async" alt="{{ producto.nombre }}" style="height:250px;object-fit:cover;width:100%;">
                                         {% endif %}
                                     {% endwith %}
                                     <div class="position-absolute top-0 start-0 p-1 d-flex flex-wrap gap-1">
@@ -229,7 +251,7 @@
                                     </div>
                                 </div>
                                 <div class="card-body d-flex flex-column">
-                                    <h6 class="card-title" style="min-height: 1rem;">{{ producto.nombre|truncatechars:50 }}</h6>
+                                    <h6 class="card-title">{{ producto.nombre|truncatechars:50 }}</h6>
                                     {% if producto.promocion %}
                                         <span class="badge bg-danger mb-1 align-self-start">
                                             {% if producto.tiene_promocion_porcentaje %}
@@ -285,24 +307,24 @@
                         </div>
                     </div>
                 {% endfor %}
+                    {% if ultima_unidad|length > 4 %}
                     <a href="{% url 'productos' %}?tag=ultima_unidad" class="ver-mas animacion-card rounded-3 text-decoration-none d-flex flex-column justify-content-center align-items-center gap-1" aria-label="Ver más última unidad">
                         <span class="fw-bold">Ver más</span>
                         <span class="material-symbols-outlined fs-2">arrow_forward</span>
                     </a>
+                    {% endif %}
                 </div>
                 <button class="btn-flecha-fila d-none d-lg-flex align-items-center justify-content-center flex-shrink-0 rounded-circle bg-white" type="button" data-fila="fila-ultima-unidad" data-direccion="1" aria-label="Última unidad siguientes">
                     <span class="material-symbols-outlined">chevron_right</span>
                 </button>
             </div>
-        {% else %}
-            <p class="text-muted">No hay productos con última unidad por el momento.</p>
-        {% endif %}
     </section>
+    {% endif %}
 
-    <section class="my-5">
+    {% if oferta %}
+    <section class="my-5 seccion-index">
         <h3 class="fw-bold mb-3 titulo-apartado animacion-titulo text-center">Ofertas</h3>
-        {% if oferta %}
-            <div class="d-flex align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2">
                 <button class="btn-flecha-fila d-none d-lg-flex align-items-center justify-content-center flex-shrink-0 rounded-circle bg-white" type="button" data-fila="fila-ofertas" data-direccion="-1" aria-label="Ofertas anteriores">
                     <span class="material-symbols-outlined">chevron_left</span>
                 </button>
@@ -314,9 +336,9 @@
                                 <div class="position-relative">
                                     {% with primera_imagen=producto.primera_imagen_valida %}
                                         {% if primera_imagen %}
-                                            <img src="{{ primera_imagen.imagen.url }}" class="card-img-top" alt="{{ producto.nombre }}" style="height:250px;object-fit:cover;width:100%;">
+                                            <img src="{{ primera_imagen.imagen.url }}" class="card-img-top" loading="lazy" decoding="async" alt="{{ producto.nombre }}" style="height:250px;object-fit:cover;width:100%;">
                                         {% else %}
-                                            <img src="{% static 'productos/img/logo_default_practicasa.webp' %}" class="card-img-top" alt="{{ producto.nombre }}" style="height:250px;object-fit:cover;width:100%;">
+                                            <img src="{% static 'productos/img/logo_default_practicasa.webp' %}" class="card-img-top" loading="lazy" decoding="async" alt="{{ producto.nombre }}" style="height:250px;object-fit:cover;width:100%;">
                                         {% endif %}
                                     {% endwith %}
                                     <div class="position-absolute top-0 start-0 p-1 d-flex flex-wrap gap-1">
@@ -340,7 +362,7 @@
                                     </div>
                                 </div>
                                 <div class="card-body d-flex flex-column">
-                                    <h6 class="card-title" style="min-height: 1rem;">{{ producto.nombre|truncatechars:50 }}</h6>
+                                    <h6 class="card-title">{{ producto.nombre|truncatechars:50 }}</h6>
                                     {% if producto.promocion %}
                                         <span class="badge bg-danger mb-1 align-self-start">
                                             {% if producto.tiene_promocion_porcentaje %}
@@ -396,21 +418,21 @@
                         </div>
                     </div>
                 {% endfor %}
+                    {% if oferta|length > 4 %}
                     <a href="{% url 'productos' %}?tag=oferta" class="ver-mas animacion-card rounded-3 text-decoration-none d-flex flex-column justify-content-center align-items-center gap-1" aria-label="Ver más ofertas">
                         <span class="fw-bold">Ver más</span>
                         <span class="material-symbols-outlined fs-2">arrow_forward</span>
                     </a>
+                    {% endif %}
                 </div>
                 <button class="btn-flecha-fila d-none d-lg-flex align-items-center justify-content-center flex-shrink-0 rounded-circle bg-white" type="button" data-fila="fila-ofertas" data-direccion="1" aria-label="Ofertas siguientes">
                     <span class="material-symbols-outlined">chevron_right</span>
                 </button>
             </div>
-        {% else %}
-            <p class="text-muted">No hay ofertas por el momento.</p>
-        {% endif %}
     </section>
+    {% endif %}
 
-    <section class="mt-5 py-2">
+    <section class="seccion-index py-2">
         <div class="d-flex flex-column flex-md-row align-items-stretch text-center">
             <div class="trust-bar-item animacion-trust d-flex flex-column flex-md-row align-items-center justify-content-center gap-2 gap-md-3 px-3 py-3 flex-fill">
                 <span class="material-symbols-outlined trust-bar-icon">local_shipping</span>
@@ -432,6 +454,45 @@
                     <h6 class="fw-bold mb-0">Atención al cliente</h6>
                     <p class="text-secondary small mb-0">Estamos para ayudarte</p>
                 </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="contacto-index my-5 seccion-index">
+        <div class="contacto-index-contenido">
+            <div class="contacto-index-texto">
+                <h3 class="fw-bold mb-2">¿Te ayudamos a elegir?</h3>
+                <p class="mb-3">Respondemos consultas por WhatsApp o por el formulario.</p>
+                {% if SITE_LOCAL.horario %}
+                    <p class="contacto-index-dato mb-1">{{ SITE_LOCAL.horario }}</p>
+                {% endif %}
+                {% if SITE_LOCAL.ciudad %}
+                    <p class="contacto-index-dato mb-0">{{ SITE_LOCAL.ciudad }}</p>
+                {% endif %}
+            </div>
+            <div class="contacto-index-acciones">
+                <a class="contacto-index-accion" href="{{ SITE_WHATSAPP_URL }}" target="_blank" rel="noopener noreferrer">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12.04 2a9.9 9.9 0 0 0-8.4 15.16L2 22l4.97-1.6A9.9 9.9 0 1 0 12.04 2Zm0 18.02a8.05 8.05 0 0 1-4.1-1.12l-.3-.18-2.95.95.96-2.87-.2-.3a8.06 8.06 0 1 1 6.6 3.52Zm4.43-6.03c-.24-.12-1.43-.7-1.65-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.02-.38-1.94-1.2-.72-.64-1.2-1.43-1.34-1.67-.14-.24-.02-.37.1-.49.1-.1.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.3-.74-1.78-.2-.47-.4-.4-.54-.4h-.46c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2 0 1.18.86 2.32.98 2.48.12.16 1.69 2.58 4.1 3.62.57.25 1.02.4 1.37.51.58.18 1.1.16 1.51.1.46-.07 1.43-.58 1.63-1.15.2-.56.2-1.05.14-1.15-.06-.1-.22-.16-.46-.28Z"/>
+                    </svg>
+                    <span>Escribinos ahora</span>
+                </a>
+                <a class="contacto-index-accion" href="{% url 'contacto' %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/>
+                        <path d="m3.5 6.5 8.5 6 8.5-6"/>
+                    </svg>
+                    <span>Dejanos tu consulta</span>
+                </a>
+                {% if SITE_LOCAL.mapa_url %}
+                <a class="contacto-index-accion" href="{{ SITE_LOCAL.mapa_url }}" target="_blank" rel="noopener noreferrer">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/>
+                        <circle cx="12" cy="10" r="2.5"/>
+                    </svg>
+                    <span>Cómo llegar</span>
+                </a>
+                {% endif %}
             </div>
         </div>
     </section>

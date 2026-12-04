@@ -1,6 +1,33 @@
 # Changelog
 ---
 
+## [v0.23.0] - 2026-12-04
+### Rama: feature/r2-storage
+#### Features
+- Agrego la sección de Categorías al index con todas las categorías en orden alfabético, cards rectangulares centradas y botón "Ver todas las categorías" cuando hay más de 8
+- Animo la apertura y el cierre de la grilla de categorías con GSAP: despliegue de altura y entrada escalonada de las categorías ocultas
+- Agrego el panel de Contacto al index con WhatsApp, formulario y "Cómo llegar"
+- Muevo el banner de confianza (envíos, pagos y atención) arriba del panel de contacto
+- Oculto completas las secciones Destacados, Ofertas y Última unidad cuando no tienen productos y muestro la card "Ver más" solo con más de 4 productos
+- Expongo SITE_WHATSAPP_URL y SITE_LOCAL (ciudad, dirección, horario y mapa) desde el context processor de seo
+- Normalizo las URLs de Google Maps Embed a un link de direcciones real para el botón "Cómo llegar"
+#### Fixes
+- Corrijo los selects flotantes del admin: label arriba del select y en negro, con el borde rojo de validación solo en el select
+- Corrijo el toast de SweetAlert forzando display flex (SweetAlert lo setea inline a grid) y reduzco el padding
+- Limpio las propiedades transform y opacity inline que dejaban las animaciones de GSAP al terminar, que bloqueaban los hover CSS de cards y botones
+- Desactivo pointer-events en las filas durante la animación de entrada para que el hover no se dispare mientras las cards se mueven
+- Corrijo el estiramiento de las categorías fijas al abrir y cerrar la grilla con align-content: flex-start
+- Recalculo los ScrollTrigger al terminar la carga para que no queden cards sin animar
+#### Performance
+- Activo ignoreMobileResize en ScrollTrigger para evitar el refresh de todos los triggers cuando aparece o desaparece la barra del navegador en mobile
+- Agrupo los listeners de scroll y resize de las filas de productos con requestAnimationFrame y los marco passive
+- Difiero las imágenes de productos y logos con loading="lazy" y decoding="async", y priorizo la primera imagen del hero con fetchpriority="high"
+#### Tests
+- Agrego tests de categorías ordenadas, producto repetible entre secciones y render condicional del index
+- Agrego tests de los datos de contacto y de la normalización del link de Google Maps
+#### Docs
+- Actualizo CHANGELOG.md con v0.22.0
+---
 ## [v0.21.0] - 2026-11-16
 ### Rama: feature/db
 #### Features

@@ -1,6 +1,11 @@
 import os
 import re
+from io import BytesIO
+
+from PIL import Image, ImageOps
 from django import forms
+from django.core.files.base import ContentFile
+from django.core.files.storage import default_storage
 from django.core.validators import MaxLengthValidator
 from django.forms import BaseInlineFormSet, inlineformset_factory
 from .models import (
@@ -14,6 +19,11 @@ from .models import (
 
 #Maximo de imágenes permitidas por producto
 MAX_IMAGENES_PRODUCTO = 3
+
+MAX_ANCHO_IMAGEN = 1200
+MAX_ALTO_IMAGEN = 1200
+CALIDAD_WEBP = 82
+MAX_BYTES_ENTRADA = 15 * 1024 * 1024
 
 class CategoriaForm(forms.ModelForm):
     class Meta:
@@ -122,7 +132,7 @@ class ProductoForm(forms.ModelForm):
             'sku': forms.TextInput(attrs={'class': 'form-control',  'id': 'id_sku', 'placeholder': ''}),
             'precio': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0',  'id': 'id_precio', 'placeholder': ''}),
             'precio_transferencia': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0',  'id': 'id_precio_transferencia', 'placeholder': ''}),
-            'stock': forms.NumberInput(attrs={'class': 'form-control', 'min': '0',  'id': 'id_stock', 'placeholder': ''}),
+            'stock': forms.NumberInput(attrs={'class': 'form-control', 'min': '0', 'max': '1000', 'id': 'id_stock', 'placeholder': ''}),
             'peso': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0',  'id': 'id_peso', 'placeholder': ''}),
             'colores': forms.CheckboxSelectMultiple(),
             'medidas': forms.CheckboxSelectMultiple(),
@@ -184,6 +194,8 @@ class ProductoForm(forms.ModelForm):
         stock = self.cleaned_data.get('stock')
         if stock is not None and stock < 0:
             raise forms.ValidationError('El stock no puede ser negativo.')
+        if stock is not None and stock > 1000:
+            raise forms.ValidationError('El stock no puede superar las 1000 unidades.')
         return stock
 
     def clean_peso(self):
@@ -222,6 +234,22 @@ class ProductoImagenForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields['imagen'].required = False
 
+    def clean_imagen(self):
+        imagen = self.cleaned_data.get('imagen')
+        if not imagen or not hasattr(imagen, 'content_type'):
+            return imagen
+        self._nombre_original = imagen.name
+        if imagen.size > MAX_BYTES_ENTRADA:
+            raise forms.ValidationError('La imagen no puede superar 15 MB.')
+        img = ImageOps.exif_transpose(Image.open(imagen))
+        if img.mode not in ('RGB', 'RGBA'):
+            img = img.convert('RGBA')
+        img.thumbnail((MAX_ANCHO_IMAGEN, MAX_ALTO_IMAGEN), Image.LANCZOS)
+        buffer = BytesIO()
+        img.save(buffer, format='WEBP', quality=CALIDAD_WEBP, method=6)
+        nombre = os.path.splitext(imagen.name)[0] + '.webp'
+        return ContentFile(buffer.getvalue(), name=nombre)
+
 
 class ProductoImagenFormsetBase(BaseInlineFormSet):
     def __init__(self, *args, **kwargs):
@@ -244,7 +272,7 @@ class ProductoImagenFormsetBase(BaseInlineFormSet):
             imagen = form.cleaned_data.get('imagen')
             if not imagen:
                 continue
-            nombre = os.path.basename(imagen.name)
+            nombre = os.path.basename(getattr(form, '_nombre_original', imagen.name))
             if nombre in nombres:
                 duplicadas.add(form)
             else:
@@ -257,16 +285,29 @@ class ProductoImagenFormsetBase(BaseInlineFormSet):
             self.forms.remove(form)
         indice = 0
         reordenadas = []
+        reemplazadas = []
         for form in self.forms:
             if not form.cleaned_data:
                 continue
             if self.can_delete and form.cleaned_data.get('DELETE'):
                 continue
+            if form.instance.pk and 'imagen' in form.changed_data and form.cleaned_data.get('imagen'):
+                ruta = (
+                    ProductoImagenModel.objects
+                    .filter(pk=form.instance.pk)
+                    .values_list('imagen', flat=True)
+                    .first()
+                )
+                if ruta:
+                    reemplazadas.append(ruta)
             form.instance.orden = indice
             if form.instance.pk:
                 reordenadas.append(form.instance)
             indice += 1
         resultado = super().save(commit=commit)
+        if commit:
+            for ruta in reemplazadas:
+                default_storage.delete(ruta)
         if commit and reordenadas:
             ProductoImagenModel.objects.bulk_update(reordenadas, ['orden'])
         return resultado
