@@ -1,6 +1,39 @@
 # Changelog
 ---
 
+## [v0.23.0] - 2026-12-11
+### Rama: chore/legales
+#### Features
+- Agrego el "Botón de arrepentimiento" en Mis compras, visible solo con compras confirmadas, con modal y formulario para registrar la solicitud
+- Agrego el modelo SolicitudArrepentimientoModel (migración 0014) con código de constancia ARR-XXXXXX, venta, usuario, datos de contacto, fecha de recepción, motivo, estado y timestamps, limitando a una solicitud pendiente por venta
+- Agrego el servicio crear_solicitud_arrepentimiento_service con generación de código y envío de emails al comercio y al cliente (template email_arrepentimiento.html)
+- Agrego el acceso "Derecho de arrepentimiento" en el footer: sin sesión o sin compras confirmadas redirige a legales (#arrepentimiento); con sesión y compras confirmadas redirige a Mis compras y resalta el botón
+- Agrego un calendario propio para la fecha de recepción, con navegación mensual, días futuros deshabilitados, "hoy" marcado y cierre con Escape, clic afuera o scroll
+- Agrego la sección de arrepentimientos en /panel-admin/ con filtro por estado, orden por fecha, tabla completa y cambio de estado por fila
+- Agrego los estados pendiente, devuelto y cancelado (migración 0015) y el registro de la solicitud en el Django admin
+#### Fixes
+- Muestro los errores del formulario de arrepentimiento por campo, tanto en cliente como desde el servidor, y dejo SweetAlert solo para errores generales o de red
+- Reemplazo el globo nativo del checkbox de términos en confirmación por un mensaje personalizado que reserva su espacio y no mueve el layout
+- Hago que el resaltado del botón de arrepentimiento pulse y vuelva a su estado original a los pocos segundos o al abrir el modal
+- Corrijo el cambio de estado en el panel de arrepentimientos: el FormData se construye antes de deshabilitar el select, que llegaba vacío y devolvía "Estado de solicitud inválido"
+- LEGAL_VERSION en settings para no romper la confirmación de compra ni la evidencia de aceptación
+- Quito "(art. 34, Ley N.º 24.240)" de la descripción del formulario de arrepentimiento
+#### Style
+- Agrego el pulso y los estilos del calendario en mis_compras.css
+- Ajusto el mensaje de términos de confirmación para que ocupe su espacio desde el inicio
+#### Refactor
+- Acepto la fecha de recepción en formato dd/mm/aaaa y también ISO en el backend para mantener compatibilidad
+- Mantengo la lógica de negocio en services.py (crear_solicitud_arrepentimiento_service) y las vistas solo orquestan
+#### Tests
+- Agrego tests del flujo de arrepentimiento: creación, email, código, rechazo de ventas de otro usuario, fecha futura, declaración obligatoria, duplicados y formato dd/mm/aaaa
+- Agrego tests del footer y sus redirecciones según sesión y compras confirmadas
+- Agrego tests del panel de arrepentimientos: listado, filtros, cambio de estado válido/inválido y permisos
+- Agrego tests del resaltado del botón con y sin el parámetro destacar
+- Suite completa: 548 passed
+#### Docs
+- Actualizo el texto legal 2.5 de cambios y devoluciones para mencionar el botón de arrepentimiento
+- Actualizo CHANGELOG.md con v0.23.0
+---
 ## [v0.22.0] - 2026-11-24
 ### Rama: feature/mis-compras
 #### Features
