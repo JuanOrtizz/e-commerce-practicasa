@@ -1,5 +1,6 @@
 import logging
 import re
+import secrets
 from datetime import timedelta
 from decimal import Decimal
 from urllib.parse import urlencode
@@ -17,7 +18,7 @@ from carrito.services import (
 from productos.models import ProductoModel
 from productos.services import actualizar_tags_stock_service
 from . import mp
-from .models import PagoModel, VentaModel, VentaItemModel
+from .models import PagoModel, SolicitudArrepentimientoModel, VentaModel, VentaItemModel
 
 logger = logging.getLogger('ventas.mp')
 
@@ -218,6 +219,10 @@ def get_mis_compras_service(usuario):
     )
     return {
         'cantidad_total': len(compras),
+        'cantidad_confirmadas': sum(
+            1 for compra in compras
+            if compra['venta'].estado == VentaModel.EstadoChoices.CONFIRMADA
+        ),
         'grupos': [
             {
                 'estado': estado,
@@ -230,7 +235,10 @@ def get_mis_compras_service(usuario):
     }
 
 @transaction.atomic
-def crear_venta_confirmada_service(usuario, datos, metodo_envio, metodo_pago, vaciar_carrito=True):
+def crear_venta_confirmada_service(
+    usuario, datos, metodo_envio, metodo_pago, vaciar_carrito=True,
+    acepto_terminos=False, version_legal='',
+):
     if metodo_pago == VentaModel.MetodoPagoChoices.MERCADO_PAGO and not settings.MP_ACCESS_TOKEN:
         raise ValueError('El pago con Mercado Pago no está disponible por el momento.')
 
@@ -264,6 +272,9 @@ def crear_venta_confirmada_service(usuario, datos, metodo_envio, metodo_pago, va
         subtotal=subtotal,
         costo_envio=costo_envio,
         total=total,
+        acepto_terminos=acepto_terminos,
+        fecha_aceptacion=timezone.now() if acepto_terminos else None,
+        version_legal=version_legal if acepto_terminos else '',
     )
 
     for data in carrito_context['items']:
@@ -741,3 +752,68 @@ def sincronizar_estado_pago_service(venta, request, payment_id=None):
     if not _monto_coincide(pago_data.get('transaction_amount'), venta.total):
         return
     sincronizar_pago_service(pago_data, venta, request)
+
+
+def _generar_codigo_arrepentimiento():
+    while True:
+        codigo = f'ARR-{secrets.token_hex(3).upper()}'
+        if not SolicitudArrepentimientoModel.objects.filter(codigo=codigo).exists():
+            return codigo
+
+
+def _render_email_arrepentimiento(solicitud, titulo, logo_url):
+    return render_to_string('email/email_arrepentimiento.html', {
+        'titulo': titulo,
+        'solicitud': solicitud,
+        'logo_url': logo_url,
+    })
+
+
+def _enviar_emails_arrepentimiento(solicitud, request):
+    logo_url = request.build_absolute_uri('/static/img/logo_practicasa.png')
+    enviar_email(
+        asunto=f'Nueva solicitud de arrepentimiento {solicitud.codigo} | Practicasa',
+        mensaje_texto=(
+            f'{solicitud.nombre} ({solicitud.email}, {solicitud.telefono}) '
+            f'inició una solicitud de arrepentimiento para el pedido #{solicitud.venta_id}. '
+            f'Código: {solicitud.codigo}. Fecha de recepción declarada: '
+            f'{solicitud.fecha_recepcion:%d/%m/%Y}. '
+            f'Motivo: {solicitud.motivo or "No indicado"}.'
+        ),
+        mensaje_html=_render_email_arrepentimiento(
+            solicitud, 'Nueva solicitud de arrepentimiento', logo_url
+        ),
+        destinatarios=[settings.EMAIL_COMERCIO],
+    )
+    enviar_email(
+        asunto=f'Recibimos tu solicitud de arrepentimiento | {solicitud.codigo} | Practicasa',
+        mensaje_texto=(
+            f'Registramos tu solicitud de arrepentimiento para el pedido '
+            f'#{solicitud.venta_id}. Tu código de constancia es {solicitud.codigo}. '
+            'Nos vamos a contactar para coordinar la devolución y el reintegro.'
+        ),
+        mensaje_html=_render_email_arrepentimiento(
+            solicitud, 'Recibimos tu solicitud', logo_url
+        ),
+        destinatarios=[solicitud.email],
+    )
+
+
+def crear_solicitud_arrepentimiento_service(usuario, form, request):
+    venta = form.cleaned_data['venta']
+    existente = SolicitudArrepentimientoModel.objects.filter(
+        venta=venta,
+        estado=SolicitudArrepentimientoModel.EstadoChoices.PENDIENTE,
+    ).first()
+    if existente:
+        return existente, False
+
+    solicitud = form.save(commit=False)
+    solicitud.usuario = usuario
+    solicitud.nombre = venta.nombre
+    solicitud.email = venta.email
+    solicitud.telefono = venta.telefono
+    solicitud.codigo = _generar_codigo_arrepentimiento()
+    solicitud.save()
+    _enviar_emails_arrepentimiento(solicitud, request)
+    return solicitud, True

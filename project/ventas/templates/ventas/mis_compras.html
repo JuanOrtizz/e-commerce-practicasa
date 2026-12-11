@@ -11,7 +11,15 @@
 
 {% block content %}
 <div class="container my-4 animacion-aparicion-abajo-fade">
-    <h2 class="fw-bold mb-4">Mis compras</h2>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <h2 class="fw-bold mb-0">Mis compras</h2>
+        {% if compras_por_estado.cantidad_confirmadas %}
+            <button type="button" class="btn {% if destacar_arrepentimiento %}btn-danger arrepentimiento-destacado{% else %}btn-outline-danger{% endif %} fw-bold d-inline-flex align-items-center gap-2" id="btnArrepentimiento" data-bs-toggle="modal" data-bs-target="#modalArrepentimiento">
+                <span class="material-symbols-outlined">assignment_return</span>
+                Botón de arrepentimiento
+            </button>
+        {% endif %}
+    </div>
     {% if compras_por_estado.cantidad_total %}
         {% for grupo in compras_por_estado.grupos %}
             {% if grupo.compras %}
@@ -107,4 +115,54 @@
         </div>
     {% endif %}
 </div>
+
+{% if compras_por_estado.cantidad_confirmadas %}
+<div class="modal fade" id="modalArrepentimiento" tabindex="-1" aria-labelledby="modalArrepentimientoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="formArrepentimiento" method="post" action="{% url 'solicitud_arrepentimiento' %}" novalidate>
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5 fw-bold" id="modalArrepentimientoLabel">Botón de arrepentimiento</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted small">Podés revocar tu compra dentro de los 10 días corridos desde que recibiste el producto, sin necesidad de justificar el motivo.</p>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="{{ form_arrepentimiento.venta.id_for_label }}">Pedido</label>
+                        {{ form_arrepentimiento.venta }}
+                        <div class="arrepentimiento-error small text-danger mt-1 d-none" data-error-para="venta"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="{{ form_arrepentimiento.fecha_recepcion.id_for_label }}">Fecha de recepción</label>
+                        {{ form_arrepentimiento.fecha_recepcion }}
+                        <div class="arrepentimiento-error small text-danger mt-1 d-none" data-error-para="fecha_recepcion"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="{{ form_arrepentimiento.motivo.id_for_label }}">Motivo (opcional)</label>
+                        {{ form_arrepentimiento.motivo }}
+                        <div class="arrepentimiento-error small text-danger mt-1 d-none" data-error-para="motivo"></div>
+                    </div>
+                    <div class="form-check">
+                        {{ form_arrepentimiento.declaracion }}
+                        <label class="form-check-label" for="{{ form_arrepentimiento.declaracion.id_for_label }}">
+                            Declaro que el producto está sin uso y conserva su embalaje original.
+                        </label>
+                        <div class="arrepentimiento-error small text-danger mt-1 d-none" data-error-para="declaracion"></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-enviar text-white fw-bold">Enviar solicitud</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'ventas/js/calendarioArrepentimiento.js' %}"></script>
+<script type="module" src="{% static 'ventas/js/arrepentimiento.js' %}"></script>
 {% endblock %}

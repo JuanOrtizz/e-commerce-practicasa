@@ -9,11 +9,12 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 from django_ratelimit.decorators import ratelimit
 from carrito.services import get_o_crear_carrito_service, vaciar_carrito_service
-from .forms import CheckoutForm, EnvioForm, MetodoPagoForm
+from .forms import CheckoutForm, ConfirmacionForm, EnvioForm, MetodoPagoForm, SolicitudArrepentimientoForm
 from . import mp
 from .models import PagoModel, VentaModel
 from .services import (
     crear_pago_mercado_pago_service,
+    crear_solicitud_arrepentimiento_service,
     crear_venta_confirmada_service,
     eliminar_venta_service,
     enviar_factura_venta_service,
@@ -187,13 +188,20 @@ def confirmacion(request):
             else 'transferencia'
         ),
         'localidad_coordinar_entrega': localidad_para_coordinar_entrega_service(datos.get('codigo_postal')),
+        'form': ConfirmacionForm(),
     }
 
     if request.method == 'POST':
+        form = ConfirmacionForm(request.POST)
+        if not form.is_valid():
+            context['form'] = form
+            return render(request, 'ventas/confirmacion.html', context)
         try:
             venta = crear_venta_confirmada_service(
                 request.user, datos, datos['metodo_envio'], datos['metodo_pago'],
                 vaciar_carrito=datos['metodo_pago'] != VentaModel.MetodoPagoChoices.MERCADO_PAGO,
+                acepto_terminos=True,
+                version_legal=settings.LEGAL_VERSION,
             )
             limpiar_datos_venta_session(request)
         except ValueError as e:
@@ -310,6 +318,33 @@ def pago(request, venta_id):
 def mis_compras(request):
     return render(request, 'ventas/mis_compras.html', {
         'compras_por_estado': get_mis_compras_service(request.user),
+        'form_arrepentimiento': SolicitudArrepentimientoForm(usuario=request.user),
+        'destacar_arrepentimiento': request.GET.get('destacar') == 'arrepentimiento',
+    })
+
+
+@login_required
+@require_POST
+@ratelimit(key='user', rate='5/m', method='POST', block=True)
+def solicitud_arrepentimiento(request):
+    form = SolicitudArrepentimientoForm(request.POST, usuario=request.user)
+    if not form.is_valid():
+        return JsonResponse(
+            {'success': False, 'errors': form.errors.get_json_data()},
+            status=400,
+        )
+    solicitud, creada = crear_solicitud_arrepentimiento_service(
+        request.user, form, request
+    )
+    return JsonResponse({
+        'success': True,
+        'creada': creada,
+        'codigo': solicitud.codigo,
+        'message': (
+            'Tu solicitud quedó registrada.'
+            if creada
+            else 'Ya tenías una solicitud pendiente para este pedido.'
+        ),
     })
 
 @csrf_exempt

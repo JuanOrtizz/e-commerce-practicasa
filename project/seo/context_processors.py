@@ -22,6 +22,13 @@ def seo_info(request):
         'SITE_LOGO': f'{base_url}{settings.STATIC_URL}img/logo_practicasa.png',
         'SITE_TELEFONO': telefono,
         'SITE_TELEFONO_INTL': _telefono_intl(telefono),
+        'SITE_EMAIL': getattr(settings, 'EMAIL_COMERCIO', ''),
+        'SITE_DIRECCION': datos_local.get('direccion') or '',
+        'SITE_CIUDAD': datos_local.get('ciudad') or '',
+        'SITE_HORARIO': datos_local.get('horario') or '',
+        'LEGAL_VERSION': getattr(settings, 'LEGAL_VERSION', '1.0'),
+        'PEDIDO_TTL_HORAS': getattr(settings, 'PEDIDO_TTL_HORAS', 4),
+        'MAX_PEDIDOS_PENDIENTES': getattr(settings, 'MAX_PEDIDOS_PENDIENTES', 2),
         'SITE_REDES': {
             'tiktok': 'https://www.tiktok.com/@practicasa.arg',
             'facebook': 'https://www.facebook.com/practicasa.nogoya#',

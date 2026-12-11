@@ -207,3 +207,6 @@ SITE_URL = config("SITE_URL", default="https://practicasashop.com.ar")
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+# Legales
+LEGAL_VERSION = config("LEGAL_VERSION", default="1.0")
