@@ -1,3 +1,4 @@
+from datetime import date, timedelta
 from decimal import Decimal
 
 import pytest
@@ -14,7 +15,7 @@ from productos.models import (
     ProductoImagenModel,
     SubcategoriaModel,
 )
-from ventas.models import PagoModel, VentaItemModel, VentaModel
+from ventas.models import PagoModel, SolicitudArrepentimientoModel, VentaItemModel, VentaModel
 
 
 def producto_form_data(subcategoria, **kwargs):
@@ -951,6 +952,99 @@ def test_pago_estado_get_405(admin_client, venta):
     )
     response = admin_client.get(reverse('panel_pago_estado', args=[pago.id]))
     assert response.status_code == 405
+
+
+def _crear_arrepentimiento(venta, usuario, **kwargs):
+    return SolicitudArrepentimientoModel.objects.create(
+        codigo=kwargs.pop('codigo', 'ARR-TEST01'),
+        venta=venta,
+        usuario=usuario,
+        nombre=venta.nombre,
+        email=venta.email,
+        telefono=venta.telefono,
+        fecha_recepcion=date.today() - timedelta(days=1),
+        motivo='Motivo de prueba',
+        **kwargs,
+    )
+
+
+@pytest.mark.django_db
+def test_lista_arrepentimientos_200(admin_client, venta, cliente_user):
+    solicitud = _crear_arrepentimiento(venta, cliente_user)
+
+    response = admin_client.get(reverse('panel_arrepentimientos'))
+
+    assert response.status_code == 200
+    assert list(response.context['arrepentimientos']) == [solicitud]
+    contenido = response.content.decode()
+    assert 'id="filtro-arrepentimientos"' in contenido
+    assert 'id="orden-arrepentimientos"' in contenido
+    assert 'data-estado="pendiente"' in contenido
+    assert 'ARR-TEST01' in contenido
+
+
+@pytest.mark.django_db
+def test_arrepentimiento_estado_actualiza(admin_client, venta, cliente_user):
+    solicitud = _crear_arrepentimiento(venta, cliente_user)
+
+    response = admin_client.post(
+        reverse('panel_arrepentimiento_estado', args=[solicitud.id]),
+        {'estado': 'devuelto'},
+    )
+
+    assert response.status_code == 200
+    datos = response.json()
+    assert datos['success'] is True
+    assert datos['estado'] == 'devuelto'
+    solicitud.refresh_from_db()
+    assert solicitud.estado == SolicitudArrepentimientoModel.EstadoChoices.DEVUELTO
+
+
+@pytest.mark.django_db
+def test_arrepentimiento_estado_invalido(admin_client, venta, cliente_user):
+    solicitud = _crear_arrepentimiento(venta, cliente_user)
+
+    response = admin_client.post(
+        reverse('panel_arrepentimiento_estado', args=[solicitud.id]),
+        {'estado': 'desconocido'},
+    )
+
+    assert response.status_code == 200
+    assert response.json()['success'] is False
+    solicitud.refresh_from_db()
+    assert solicitud.estado == SolicitudArrepentimientoModel.EstadoChoices.PENDIENTE
+
+
+@pytest.mark.django_db
+def test_arrepentimiento_estado_mismo_valor(admin_client, venta, cliente_user):
+    solicitud = _crear_arrepentimiento(venta, cliente_user)
+
+    response = admin_client.post(
+        reverse('panel_arrepentimiento_estado', args=[solicitud.id]),
+        {'estado': 'pendiente'},
+    )
+
+    assert response.status_code == 200
+    assert response.json()['success'] is False
+
+
+@pytest.mark.django_db
+def test_arrepentimiento_estado_get_405(admin_client, venta, cliente_user):
+    solicitud = _crear_arrepentimiento(venta, cliente_user)
+
+    response = admin_client.get(
+        reverse('panel_arrepentimiento_estado', args=[solicitud.id])
+    )
+
+    assert response.status_code == 405
+
+
+@pytest.mark.django_db
+def test_lista_arrepentimientos_requiere_admin(cliente_client):
+    response = cliente_client.get(reverse('panel_arrepentimientos'))
+
+    assert response.status_code == 302
+    assert '/usuarios/login-admin-tienda/' in response.headers.get('Location', '')
 
 
 @pytest.mark.django_db

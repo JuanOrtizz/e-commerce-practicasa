@@ -59,6 +59,29 @@ def test_crear_venta_confirmada_descarta_stock_y_vacia_carrito(carrito, producto
 
 
 @pytest.mark.django_db
+def test_crear_venta_confirmada_registra_aceptacion(carrito, item, usuario, datos_checkout):
+    venta = crear_venta_confirmada_service(
+        usuario, datos_checkout, 'retiro_local', 'efectivo',
+        acepto_terminos=True, version_legal='1.0',
+    )
+
+    assert venta.acepto_terminos is True
+    assert venta.fecha_aceptacion is not None
+    assert venta.version_legal == '1.0'
+
+
+@pytest.mark.django_db
+def test_crear_venta_confirmada_sin_aceptacion_no_registra_evidencia(carrito, item, usuario, datos_checkout):
+    venta = crear_venta_confirmada_service(
+        usuario, datos_checkout, 'retiro_local', 'efectivo'
+    )
+
+    assert venta.acepto_terminos is False
+    assert venta.fecha_aceptacion is None
+    assert venta.version_legal == ''
+
+
+@pytest.mark.django_db
 def test_crear_venta_envio_domicilio_costo_cero(carrito, item, usuario, datos_checkout):
     venta = crear_venta_confirmada_service(
         usuario, datos_checkout, 'envio_domicilio', 'efectivo'

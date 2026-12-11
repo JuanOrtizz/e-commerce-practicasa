@@ -1,8 +1,13 @@
+from decimal import Decimal
+
 import pytest
 from django.core import mail
 from django.test.utils import override_settings
 from django.urls import reverse
+
 from base.models import ConsultaModel
+from usuarios.models import UsuarioModel
+from ventas.models import VentaModel
 
 @pytest.mark.django_db
 def test_index_status_200(client):
@@ -61,18 +66,90 @@ def test_faqs_status_200(client):
 def test_terminos_y_condiciones_status_200(client):
     response = client.get(reverse('terminos_y_condiciones'))
     assert response.status_code == 200
+    content = response.content.decode()
+    assert 'id="medios-de-pago"' in content
+    assert 'id="pedidos-pendientes"' in content
+    assert 'Última actualización' not in content
 
 
 @pytest.mark.django_db
 def test_politicas_de_privacidad_status_200(client):
     response = client.get(reverse('politicas_de_privacidad'))
     assert response.status_code == 200
+    content = response.content.decode()
+    assert 'id="cookies"' in content
+    assert 'id="derechos"' in content
+    assert 'Última actualización' not in content
 
 
 @pytest.mark.django_db
 def test_cambios_y_devoluciones_status_200(client):
     response = client.get(reverse('cambios_y_devoluciones'))
     assert response.status_code == 200
+    content = response.content.decode()
+    assert 'id="arrepentimiento"' in content
+    assert '10 días corridos' in content
+    assert 'Última actualización' not in content
+
+
+@pytest.mark.django_db
+def test_footer_enlaza_al_derecho_de_arrepentimiento(client):
+    response = client.get(reverse('index'))
+    assert response.status_code == 200
+    assert '/derecho-de-arrepentimiento/' in response.content.decode()
+
+
+@pytest.mark.django_db
+def test_derecho_arrepentimiento_sin_sesion_redirige_a_legales(client):
+    response = client.get(reverse('derecho_arrepentimiento'))
+    assert response.status_code == 302
+    assert response.url == f"{reverse('cambios_y_devoluciones')}#arrepentimiento"
+
+
+def _crear_venta_para_usuario(usuario, estado):
+    return VentaModel.objects.create(
+        usuario=usuario,
+        estado=estado,
+        metodo_envio=VentaModel.MetodoEnvioChoices.RETIRO_LOCAL,
+        metodo_pago=VentaModel.MetodoPagoChoices.EFECTIVO,
+        nombre='Cliente Test',
+        email='cliente@example.com',
+        telefono='3434567890',
+        subtotal=Decimal('1000'),
+        total=Decimal('1000'),
+    )
+
+
+@pytest.mark.django_db
+def test_derecho_arrepentimiento_sin_compras_confirmadas_redirige_a_legales(client):
+    usuario = UsuarioModel.objects.create_user(
+        email='cliente@example.com',
+        nombre_completo='Cliente Test',
+        password='TestPass123',
+    )
+    client.force_login(usuario)
+    _crear_venta_para_usuario(usuario, VentaModel.EstadoChoices.PENDIENTE)
+
+    response = client.get(reverse('derecho_arrepentimiento'))
+
+    assert response.status_code == 302
+    assert response.url == f"{reverse('cambios_y_devoluciones')}#arrepentimiento"
+
+
+@pytest.mark.django_db
+def test_derecho_arrepentimiento_con_compra_confirmada_redirige_a_mis_compras(client):
+    usuario = UsuarioModel.objects.create_user(
+        email='cliente@example.com',
+        nombre_completo='Cliente Test',
+        password='TestPass123',
+    )
+    client.force_login(usuario)
+    _crear_venta_para_usuario(usuario, VentaModel.EstadoChoices.CONFIRMADA)
+
+    response = client.get(reverse('derecho_arrepentimiento'))
+
+    assert response.status_code == 302
+    assert response.url == f"{reverse('mis_compras')}?destacar=arrepentimiento"
 
 
 @pytest.mark.django_db
