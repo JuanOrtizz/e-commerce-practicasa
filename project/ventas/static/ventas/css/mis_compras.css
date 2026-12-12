@@ -51,3 +51,108 @@
     padding: 0.6rem 0.75rem;
     border-bottom: 0;
 }
+
+@keyframes arrepentimiento-pulso {
+    0%, 100% { box-shadow: 0 0 0 4px rgba(162, 86, 48, 0.35); }
+    50% { box-shadow: 0 0 0 10px rgba(162, 86, 48, 0.05); }
+}
+
+.arrepentimiento-destacado {
+    box-shadow: 0 0 0 4px rgba(162, 86, 48, 0.3);
+    animation: arrepentimiento-pulso 1.2s ease-out 3;
+}
+
+.calendario-popup {
+    position: fixed;
+    z-index: 1080;
+    width: 280px;
+    padding: 0.75rem;
+    background: var(--white);
+    border: 1px solid var(--secondary-color);
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+}
+
+.calendario-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem;
+    margin-bottom: 0.5rem;
+}
+
+.calendario-titulo {
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+.calendario-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    color: var(--tertiary-color);
+    background: transparent;
+    border: 0;
+    border-radius: 50%;
+    font-size: 1.25rem;
+    line-height: 1;
+}
+
+.calendario-nav:hover:not(:disabled) {
+    background: var(--primary-color);
+}
+
+.calendario-nav:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.calendario-grilla {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+}
+
+.calendario-dia-semana {
+    padding: 0.25rem 0;
+    color: #6c757d;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+.calendario-dia {
+    height: 34px;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    font-size: 0.85rem;
+}
+
+.calendario-dia:hover:not(:disabled) {
+    background: var(--primary-color);
+}
+
+.calendario-dia:focus-visible {
+    outline: 2px solid var(--tertiary-color);
+    outline-offset: -2px;
+}
+
+.calendario-dia.hoy {
+    color: var(--tertiary-color);
+    font-weight: 700;
+}
+
+.calendario-dia.seleccionado {
+    color: var(--white);
+    background: var(--tertiary-color);
+}
+
+.calendario-dia:disabled {
+    color: var(--secondary-color);
+    cursor: default;
+}

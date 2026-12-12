@@ -1,10 +1,14 @@
 from django.http import JsonResponse
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
+from django.urls import reverse
 from django.utils import timezone
 from django_ratelimit.decorators import ratelimit
-from .forms import ConsultaForm
+
 from project.services import enviar_email
+from ventas.models import VentaModel
+
+from .forms import ConsultaForm
 from .services import (
     obtener_productos_destacados,
     obtener_productos_en_oferta,
@@ -29,6 +33,15 @@ def index(request):
 
 def cambios_y_devoluciones(request):
     return render(request, 'base/cambios_y_devoluciones.html')
+
+
+def derecho_arrepentimiento(request):
+    if request.user.is_authenticated and VentaModel.objects.filter(
+        usuario=request.user,
+        estado=VentaModel.EstadoChoices.CONFIRMADA,
+    ).exists():
+        return redirect(f"{reverse('mis_compras')}?destacar=arrepentimiento")
+    return redirect(f"{reverse('cambios_y_devoluciones')}#arrepentimiento")
 
 def nuestra_historia(request):
     return render(request, 'base/nuestra_historia.html')

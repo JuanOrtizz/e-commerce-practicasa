@@ -40,6 +40,15 @@
             <dt class="col-sm-3 text-secondary">Notas</dt>
             <dd class="col-sm-9">{{ venta.notas }}</dd>
         {% endif %}
+        <dt class="col-sm-3 text-secondary">Aceptó términos y privacidad</dt>
+        <dd class="col-sm-9">
+            {% if venta.acepto_terminos %}
+                Sí{% if venta.version_legal %} (versión {{ venta.version_legal }}){% endif %}
+                {% if venta.fecha_aceptacion %}<span class="text-muted small d-block">{{ venta.fecha_aceptacion|date:'d/m/Y H:i' }}</span>{% endif %}
+            {% else %}
+                No
+            {% endif %}
+        </dd>
     </dl>
 </div>
 

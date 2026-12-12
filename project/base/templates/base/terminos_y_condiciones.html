@@ -1,166 +1,146 @@
-{% extends 'base.html' %}
+{% extends 'base/legal_base.html' %}
 
-{% load static %}
+{% block title %}Términos y Condiciones | Practicasa{% endblock %}
 
-{% block title %}Terminos y Condiciones | Practicasa{% endblock %}
+{% block meta_description %}Términos y condiciones de uso de la tienda online de Practicasa: compras, medios de pago, entregas y responsabilidades.{% endblock %}
 
-{% block meta_description %}Términos y condiciones de uso de la tienda online de Practicasa: compras, pagos, envíos y responsabilidades.{% endblock %}
+{% block legal_titulo %}Términos y Condiciones{% endblock %}
 
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'base/css/legalesHistoria.css' %}">
-{% endblock %}
+{% block legal_contenido %}
+<section class="legal-seccion mb-4 shadow p-3 rounded-2" id="identidad-aceptacion">
+    <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">1. Identidad del comercio y aceptación</h2>
+    <p><strong>1.1.</strong> Practicasa es un comercio dedicado a la venta de artículos para el hogar, con local en
+        {{ SITE_DIRECCION|default:'Lavalle 994' }}, {{ SITE_CIUDAD|default:'Nogoyá' }}, Entre Ríos.</p>
+    <p><strong>1.2.</strong> La compra se perfecciona cuando confirmás el pedido en el checkout y el pago es aprobado,
+        o cuando el pedido queda registrado como pendiente en los casos de pago en efectivo o transferencia.</p>
+    <p><strong>1.3.</strong> Al confirmar la compra declarás ser mayor de edad y tener capacidad legal para contratar.</p>
+</section>
 
-{% block content %}
-<div class="container my-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-10">
-            <h1 class="text-center mb-2 fw-bold">TÉRMINOS Y CONDICIONES DE USO</h1>
-            <p class="text-center text-muted mb-5 fs-5">PRACTICASA</p>
+<section class="legal-seccion mb-4 shadow p-3 rounded-2" id="cuenta-datos">
+    <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">2. Cuenta y datos del usuario</h2>
+    <p><strong>2.1.</strong> Para comprar necesitás una cuenta con email y nombre completo. Los datos que ingreses deben
+        ser verdaderos, exactos y estar actualizados.</p>
+    <p><strong>2.2.</strong> Sos responsable de mantener la confidencialidad de tu contraseña y de toda actividad
+        realizada desde tu cuenta.</p>
+    <p><strong>2.3.</strong> El tratamiento de tus datos personales se rige por la
+        <a href="{% url 'politicas_de_privacidad' %}">Política de Privacidad</a> y por la Ley N.º 25.326.</p>
+</section>
 
-            <div class="alert alert-light border rounded-3 p-4 mb-5">
-                Al ingresar y utilizar este sitio web, el usuario acepta los presentes Términos y Condiciones de uso,
-                contratación y políticas comerciales. Se recomienda leer detenidamente cada sección antes de realizar
-                una compra.
-            </div>
+<section class="legal-seccion mb-4 shadow p-3 rounded-2" id="precios-promociones">
+    <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">3. Precios, promociones y stock</h2>
+    <p><strong>3.1.</strong> Los productos pueden tener un precio general y un precio con descuento para pagos en
+        efectivo o por transferencia. El precio que se muestra en la pantalla de confirmación es el que se aplica a tu
+        compra.</p>
+    <p><strong>3.2.</strong> Las promociones (2x1, 3x2 y descuentos porcentuales) se aplican únicamente a los productos
+        indicados, no son acumulables entre sí salvo que se informe lo contrario y pueden finalizar sin aviso previo.
+    </p>
+    <p><strong>3.3.</strong> El stock se descuenta al confirmar el pedido. Si otro cliente compra la última unidad
+        mientras completás la compra, el sistema te lo informa y podés actualizar el carrito.</p>
+    <p><strong>3.4.</strong> Ante un error manifiesto de precio o de stock, nos comunicaremos con vos para ofrecerte
+        continuar con el pedido al precio correcto o cancelarlo con reintegro total.</p>
+</section>
 
-            <section class="mb-5 shadow p-3 rounded-2">
-                <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">1. CONDICIONES GENERALES</h2>
-                <p><strong>1.1.</strong> Para utilizar correctamente nuestro sitio web, el usuario deberá proporcionar
-                    información personal como nombre y apellido, domicilio, correo electrónico, teléfono y demás datos
-                    requeridos. La información suministrada deberá ser verdadera, exacta y actualizada. Los datos serán
-                    incorporados a la base de clientes de Practicasa.</p>
-                <p><strong>1.2.</strong> Toda la información personal será tratada de manera confidencial y conforme a
-                    lo establecido por la Ley N.º 25.326 de Protección de Datos Personales. El sitio utiliza protocolos
-                    de seguridad que permiten proteger la información ingresada por los usuarios.</p>
-                <p><strong>1.3.</strong> El usuario podrá solicitar el acceso, rectificación, actualización o
-                    eliminación de sus datos personales, así como la baja de su cuenta, conforme a la normativa
-                    vigente.</p>
-            </section>
+<section class="legal-seccion mb-4 shadow p-3 rounded-2" id="medios-de-pago">
+    <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">4. Medios de pago</h2>
+    <p><strong>4.1.</strong> Los medios de pago habilitados son:</p>
+    <ul>
+        <li><strong>Efectivo:</strong> se abona al retirar o recibir el pedido.</li>
+        <li><strong>Transferencia:</strong> te enviamos los datos bancarios por email y nos compartís el comprobante por
+            WhatsApp para acreditar el pago.</li>
+        <li><strong>Mercado Pago:</strong> permite pagar con tarjetas de crédito, débito y otros medios disponibles, con
+            las cuotas que ofrezca la plataforma al momento de la compra.</li>
+    </ul>
+    <p><strong>4.2.</strong> Las tarjetas se procesan íntegramente en Mercado Pago. Practicasa no recibe ni almacena el
+        número completo de la tarjeta ni el código de seguridad.</p>
+    <p><strong>4.3.</strong> Las operaciones están sujetas a la aprobación de la plataforma de pago. Si el pago es
+        rechazado, el pedido no se confirma y el stock se libera.</p>
+</section>
 
-            <section class="mb-5 shadow p-3 rounded-2">
-                <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">2. MEDIOS DE PAGO</h2>
-                <p><strong>2.1.</strong> Los pagos podrán realizarse mediante Mercado Pago, transferencia bancaria,
-                    tarjetas de crédito, tarjetas de débito y cualquier otro medio de pago habilitado en el sitio al
-                    momento de la compra.</p>
-                <p><strong>2.2.</strong> Todas las operaciones están sujetas a verificación y aprobación por parte de
-                    las plataformas de pago correspondientes.</p>
-                <p><strong>2.3.</strong> Practicasa no se responsabiliza por inconvenientes, interrupciones o fallas
-                    propias de los servicios de pago externos utilizados para procesar las transacciones.</p>
-            </section>
+<section class="legal-seccion mb-4 shadow p-3 rounded-2" id="envios-entregas">
+    <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">5. Entregas y envíos</h2>
+    <p><strong>5.1.</strong> Las modalidades disponibles actualmente son:</p>
+    <ul>
+        <li><strong>Retiro en el local:</strong> en {{ SITE_DIRECCION|default:'Lavalle 994' }},
+            {{ SITE_CIUDAD|default:'Nogoyá' }}, sin costo.</li>
+        <li><strong>Envío a domicilio en Nogoyá:</strong> sin costo.</li>
+        <li><strong>Coordinar entrega:</strong> para algunas localidades cercanas, acordamos el lugar y horario por
+            WhatsApp.</li>
+    </ul>
+    <p><strong>5.2.</strong> Las opciones de entrega disponibles para tu código postal y sus costos se muestran en el
+        checkout antes de confirmar la compra.</p>
+    <p><strong>5.3.</strong> A medida que ampliemos la cobertura de envíos lo vamos a informar en esta página y en el
+        checkout.</p>
+    <p><strong>5.4.</strong> Es responsabilidad del comprador verificar que la dirección y el teléfono ingresados sean
+        correctos. Si no podemos comunicarnos o entregar por datos incorrectos, el pedido puede demorarse o cancelarse.
+    </p>
+</section>
 
-            <section class="mb-5 shadow p-3 rounded-2">
-                <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">3. ENVÍO DE PRODUCTOS Y PLAZOS DE ENTREGA</h2>
-                <p><strong>3.1.</strong> Realizamos envíos dentro del territorio de la República Argentina. Los plazos
-                    de entrega dependerán de la localidad de destino y comenzarán a computarse una vez acreditado el
-                    pago.</p>
-                <p><strong>3.2.</strong> Una vez realizada la compra, el usuario recibirá una confirmación por correo
-                    electrónico con los detalles de su pedido.</p>
-                <p><strong>3.3.</strong> Los tiempos de despacho pueden verse afectados por alta demanda, fechas
-                    especiales, promociones o causas ajenas a Practicasa, pudiendo extenderse hasta 7 a 10 días hábiles
-                    para el despacho.</p>
-            </section>
+<section class="legal-seccion mb-4 shadow p-3 rounded-2" id="pedidos-pendientes">
+    <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">6. Pedidos pendientes</h2>
+    <p><strong>6.1.</strong> Los pedidos con pago en efectivo o transferencia quedan pendientes de acreditación y
+        reservan el stock por {{ PEDIDO_TTL_HORAS }} horas desde su creación.</p>
+    <p><strong>6.2.</strong> Podés tener hasta {{ MAX_PEDIDOS_PENDIENTES }} pedidos pendientes al mismo tiempo. Si
+        superás ese límite, el sistema te va a pedir que completes o canceles uno antes de crear otro.</p>
+    <p><strong>6.3.</strong> Si el pago no se acredita dentro del plazo, el pedido se cancela automáticamente, el stock
+        se libera y el carrito no se recupera.</p>
+</section>
 
-            <section class="mb-5 shadow p-3 rounded-2">
-                <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">4. COSTOS DE ENVÍO</h2>
-                <p><strong>4.1.</strong> Los costos de envío serán informados antes de finalizar la compra y se
-                    calcularán en función del peso, volumen y destino del pedido.</p>
-                <p><strong>4.2.</strong> Los costos de envío serán abonados por el comprador, salvo que exista una
-                    promoción específica de envío gratuito.</p>
-                <p><strong>4.3.</strong> Las promociones de envío gratuito aplicarán únicamente a los productos
-                    expresamente indicados y no serán acumulables con otras promociones, descuentos o beneficios
-                    vigentes.</p>
-                <p><strong>4.4.</strong> Practicasa se reserva el derecho de modificar, suspender o cancelar
-                    promociones sin previo aviso.</p>
-            </section>
+<section class="legal-seccion mb-4 shadow p-3 rounded-2" id="cancelaciones-reintegros">
+    <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">7. Cancelaciones y reintegros</h2>
+    <p><strong>7.1.</strong> Podés solicitar la cancelación de un pedido mientras no haya sido entregado ni despachado,
+        escribiéndonos a <a href="mailto:{{ SITE_EMAIL|default:'practicasa_nogoya@outlook.com' }}">{{ SITE_EMAIL|default:'practicasa_nogoya@outlook.com' }}</a>
+        o por <a href="https://wa.me/{{ SITE_TELEFONO_INTL|cut:'+' }}" target="_blank" rel="noopener noreferrer">WhatsApp</a>.</p>
+    <p><strong>7.2.</strong> Si el pago ya fue realizado, el reintegro se hace por el mismo medio de pago utilizado,
+        dentro de los plazos que demore la entidad o Mercado Pago en procesarlo.</p>
+    <p><strong>7.3.</strong> Las compras online también pueden revocarse dentro de los 10 días corridos previstos en la
+        ley, según se explica en <a href="{% url 'cambios_y_devoluciones' %}#arrepentimiento">Cambios y devoluciones</a>.
+    </p>
+</section>
 
-            <section class="mb-5 shadow p-3 rounded-2">
-                <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">5. HORARIOS DE ENTREGA</h2>
-                <p><strong>5.1.</strong> No es posible seleccionar horarios específicos de entrega. Los envíos se
-                    realizarán dentro de las franjas horarias establecidas por la empresa de transporte correspondiente.
-                </p>
-                <p><strong>5.2.</strong> Los comentarios o indicaciones especiales podrán ser incluidos por el
-                    comprador al momento de realizar la compra, aunque no garantizan su cumplimiento.</p>
-            </section>
+<section class="legal-seccion mb-4 shadow p-3 rounded-2" id="cambios-devoluciones">
+    <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">8. Cambios, devoluciones y arrepentimiento</h2>
+    <p><strong>8.1.</strong> Si el producto llega dañado o presenta una falla, escribinos con fotos dentro de los 3 días
+        corridos para coordinar el cambio o el reintegro. Esta gestión no limita la garantía legal de 6 meses que
+        corresponde a los productos nuevos.</p>
+    <p><strong>8.2.</strong> En compras online tenés derecho a arrepentirte dentro de los 10 días corridos de recibido el
+        pedido, sin necesidad de justificar el motivo y con reintegro total. El costo de la devolución corre por cuenta
+        de Practicasa.</p>
+    <p><strong>8.3.</strong> Los requisitos, exclusiones y el procedimiento completo están en
+        <a href="{% url 'cambios_y_devoluciones' %}">Cambios y devoluciones</a>.</p>
+</section>
 
-            <section class="mb-5 shadow p-3 rounded-2">
-                <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">6. ENVÍOS A DOMICILIO</h2>
-                <p><strong>6.1.</strong> La entrega se realizará en la dirección indicada por el comprador al momento
-                    de efectuar la compra.</p>
-                <p><strong>6.2.</strong> Es responsabilidad exclusiva del usuario verificar la exactitud de los datos
-                    consignados. Practicasa no será responsable por retrasos o entregas fallidas ocasionadas por
-                    información incorrecta o incompleta.</p>
-            </section>
+<section class="legal-seccion mb-4 shadow p-3 rounded-2" id="facturacion">
+    <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">9. Facturación y comprobantes</h2>
+    <p><strong>9.1.</strong> Emitimos el comprobante correspondiente según la normativa fiscal vigente y lo enviamos al
+        email informado al completar la compra.</p>
+    <p><strong>9.2.</strong> Es responsabilidad del comprador verificar que los datos de facturación sean correctos.</p>
+</section>
 
-            <section class="mb-5 shadow p-3 rounded-2">
-                <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">7. FACTURACIÓN</h2>
-                <p><strong>7.1.</strong> La factura correspondiente será emitida conforme a la normativa fiscal
-                    vigente y enviada al correo electrónico informado por el comprador.</p>
-                <p><strong>7.2.</strong> Es responsabilidad del usuario verificar que los datos de facturación
-                    ingresados sean correctos.</p>
-            </section>
+<section class="legal-seccion mb-4 shadow p-3 rounded-2" id="propiedad-intelectual">
+    <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">10. Propiedad intelectual</h2>
+    <p><strong>10.1.</strong> Los textos, imágenes, logotipos, diseños y demás contenidos del sitio son propiedad de
+        Practicasa o de sus respectivos titulares.</p>
+    <p><strong>10.2.</strong> No está permitida su reproducción, distribución o modificación sin autorización previa y
+        expresa.</p>
+</section>
 
-            <section class="mb-5 shadow p-3 rounded-2">
-                <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">8. CANCELACIÓN DE ÓRDENES DE COMPRA</h2>
-                <p><strong>8.1.</strong> Las órdenes podrán cancelarse únicamente cuando aún no hayan sido
-                    despachadas.</p>
-                <p><strong>8.2.</strong> Para solicitar una cancelación, el usuario deberá comunicarse a través de los
-                    canales de atención habilitados en el sitio web.</p>
-                <p><strong>8.3.</strong> En caso de cancelación aprobada, el reintegro se efectuará mediante el mismo
-                    medio de pago utilizado o mediante crédito para futuras compras, según corresponda.</p>
-            </section>
+<section class="legal-seccion mb-4 shadow p-3 rounded-2" id="responsabilidad">
+    <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">11. Responsabilidad y ley aplicable</h2>
+    <p><strong>11.1.</strong> Practicasa responde frente al consumidor por el correcto cumplimiento de la compra,
+        conforme a la Ley N.º 24.240 de Defensa del Consumidor y demás normativa aplicable.</p>
+    <p><strong>11.2.</strong> Las interrupciones o fallas de servicios de terceros (Mercado Pago, proveedores de email,
+        hosting o logística) no generan responsabilidad de Practicasa, sin perjuicio de las obligaciones que la ley le
+        impone frente al consumidor.</p>
+    <p><strong>11.3.</strong> Estos Términos se rigen por las leyes de la República Argentina. Cualquier controversia se
+        somete a los tribunales competentes, sin perjuicio del derecho del consumidor a reclamar ante la autoridad de
+        aplicación o en su domicilio.</p>
+</section>
 
-            <section class="mb-5 shadow p-3 rounded-2">
-                <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">9. CAMBIOS Y DEVOLUCIONES</h2>
-                <p><strong>9.1.</strong> El usuario podrá solicitar cambios o devoluciones conforme a la legislación
-                    vigente en materia de defensa del consumidor.</p>
-                <p><strong>9.2.</strong> Los productos deberán encontrarse sin uso, en perfectas condiciones y con su
-                    embalaje original.</p>
-                <p><strong>9.3.</strong> Los costos derivados de cambios o devoluciones podrán estar a cargo del
-                    comprador, salvo que el motivo sea atribuible a un error de Practicasa o a un defecto del producto
-                    recibido.</p>
-            </section>
-
-            <section class="mb-5 shadow p-3 rounded-2">
-                <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">10. PROPIEDAD INTELECTUAL</h2>
-                <p><strong>10.1.</strong> Todos los contenidos del sitio web, incluyendo textos, imágenes, logotipos,
-                    diseños, gráficos, fotografías, videos y demás elementos, son propiedad exclusiva de Practicasa o
-                    de sus respectivos titulares.</p>
-                <p><strong>10.2.</strong> Queda prohibida la reproducción, distribución, modificación o utilización de
-                    dichos contenidos sin autorización previa y expresa.</p>
-            </section>
-
-            <section class="mb-5 shadow p-3 rounded-2">
-                <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">11. POLÍTICA DE STOCK Y SOBREVENTA</h2>
-                <p><strong>11.1.</strong> Debido a la actualización constante del inventario y a posibles errores de
-                    sincronización, excepcionalmente podría ocurrir una situación de sobreventa.</p>
-                <p><strong>11.2.</strong> En dichos casos, Practicasa se comunicará con el cliente dentro de un plazo
-                    razonable para ofrecer alguna de las siguientes alternativas:</p>
-                <ul>
-                    <li>Cambio por un producto de igual o similar valor.</li>
-                    <li>Reintegro total del importe abonado.</li>
-                    <li>Crédito para futuras compras.</li>
-                </ul>
-            </section>
-
-            <section class="mb-5 shadow p-3 rounded-2">
-                <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">12. MODIFICACIONES DE LOS TÉRMINOS Y CONDICIONES</h2>
-                <p><strong>12.1.</strong> Practicasa se reserva el derecho de modificar los presentes Términos y
-                    Condiciones en cualquier momento y sin previo aviso.</p>
-                <p><strong>12.2.</strong> Las modificaciones entrarán en vigor desde su publicación en el sitio
-                    web.</p>
-            </section>
-
-            <section class="mb-5 shadow p-3 rounded-2">
-                <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">13. CONTACTO</h2>
-                <p>Para consultas, reclamos o solicitudes relacionadas con compras realizadas en Practicasa, los
-                    usuarios podrán comunicarse a través de los canales de contacto disponibles en el sitio web.</p>
-            </section>
-
-            <p class="text-center text-muted mt-5 pt-4 border-top">Gracias por confiar en Practicasa</p>
-        </div>
-    </div>
-</div>
-{% endblock %}
-
-{% block extra_js %}
+<section class="legal-seccion mb-4 shadow p-3 rounded-2" id="modificaciones">
+    <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">12. Modificaciones</h2>
+    <p><strong>12.1.</strong> Podemos actualizar estos Términos para reflejar cambios en la tienda o en la normativa. La
+        versión vigente es la publicada en esta página, con su fecha de actualización.</p>
+    <p><strong>12.2.</strong> Las compras ya confirmadas se rigen por la versión aceptada al momento de la confirmación.
+    </p>
+</section>
 {% endblock %}

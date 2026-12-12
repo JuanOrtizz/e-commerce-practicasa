@@ -1,3 +1,7 @@
 .titulo-legales-historia {
     color: var(--tertiary-color-hover) !important;
 }
+
+.legal-seccion {
+    scroll-margin-top: 5rem;
+}

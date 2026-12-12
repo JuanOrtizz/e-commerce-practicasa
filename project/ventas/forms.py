@@ -4,7 +4,8 @@ from functools import lru_cache
 from pathlib import Path
 from django import forms
 from django.conf import settings
-from .models import VentaModel
+from django.utils import timezone
+from .models import SolicitudArrepentimientoModel, VentaModel
 
 PATRON_UBICACION = re.compile(r"^[a-zA-Z0-9áéíóúüñÁÉÍÓÚÜÑ .,'°()/-]+$")
 PATRON_LETRA = re.compile(r"[a-zA-ZáéíóúüñÁÉÍÓÚÜÑ]")
@@ -199,6 +200,89 @@ class MetodoPagoForm(forms.Form):
         choices=VentaModel.MetodoPagoChoices.choices,
         widget=forms.RadioSelect(attrs={'class': 'form-check-input', 'id': 'id_metodo_pago'}),
     )
+
+
+class ConfirmacionForm(forms.Form):
+    acepto_terminos = forms.BooleanField(
+        required=True,
+        error_messages={
+            'required': 'Tenés que aceptar los Términos y Condiciones y la Política de Privacidad para continuar.'
+        },
+        widget=forms.CheckboxInput(attrs={
+            'class': 'form-check-input',
+            'id': 'id_acepto_terminos',
+        }),
+    )
+
+
+class VentaArrepentimientoChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, obj):
+        return f'Venta #{obj.id}'
+
+
+class SolicitudArrepentimientoForm(forms.ModelForm):
+    fecha_recepcion = forms.DateField(
+        label='Fecha de recepción',
+        input_formats=['%d/%m/%Y', '%Y-%m-%d'],
+        error_messages={
+            'required': 'Indicá la fecha de recepción.',
+            'invalid': 'Ingresá una fecha válida.',
+        },
+        widget=forms.TextInput(attrs={
+            'class': 'form-control calendario-input',
+            'id': 'id_fecha_recepcion',
+            'placeholder': 'dd/mm/aaaa',
+            'autocomplete': 'off',
+            'readonly': True,
+            'data-calendario': 'arrepentimiento',
+            'aria-haspopup': 'dialog',
+        }),
+    )
+
+    declaracion = forms.BooleanField(
+        required=True,
+        error_messages={
+            'required': 'Tenés que declarar que el producto está sin uso y conserva su embalaje original.'
+        },
+        widget=forms.CheckboxInput(attrs={
+            'class': 'form-check-input',
+            'id': 'id_declaracion',
+        }),
+    )
+
+    class Meta:
+        model = SolicitudArrepentimientoModel
+        fields = ['venta', 'fecha_recepcion', 'motivo']
+        field_classes = {'venta': VentaArrepentimientoChoiceField}
+        widgets = {
+            'venta': forms.Select(attrs={'class': 'form-select', 'id': 'id_venta'}),
+            'motivo': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 3,
+                'id': 'id_motivo',
+                'placeholder': 'Opcional',
+            }),
+        }
+
+    def __init__(self, *args, usuario=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['venta'].queryset = (
+            VentaModel.objects.filter(
+                usuario=usuario,
+                estado=VentaModel.EstadoChoices.CONFIRMADA,
+            ).order_by('-created_at')
+        )
+        self.fields['venta'].empty_label = 'Seleccioná un pedido'
+        self.fields['venta'].error_messages.update({
+            'required': 'Seleccioná un pedido.',
+            'invalid_choice': 'Seleccioná un pedido válido.',
+        })
+
+    def clean_fecha_recepcion(self):
+        fecha = self.cleaned_data['fecha_recepcion']
+        if fecha > timezone.localdate():
+            raise forms.ValidationError('La fecha de recepción no puede ser futura.')
+        return fecha
 
 
 class VentaAdminForm(forms.ModelForm):
