@@ -1,10 +1,14 @@
+import json
+import re
+
 import pytest
 from django.conf import settings
 from django.urls import reverse
 
 from carrito.models import CarritoItemModel
 from productos.models import (
-    CategoriaModel, SubcategoriaModel, ProductoModel, TagModel, ColorModel
+    CategoriaModel, SubcategoriaModel, ProductoModel, TagModel, ColorModel,
+    ProductoImagenModel,
 )
 
 
@@ -90,6 +94,48 @@ def test_detalle_producto_200(client, producto):
     )
     assert response.status_code == 200
     assert response.context['producto'] == producto
+
+
+@pytest.mark.django_db
+def test_detalle_producto_json_ld_imagen_con_site_url(client, producto):
+    ProductoImagenModel.objects.create(
+        producto=producto, imagen='productos/test.jpg', orden=0
+    )
+    content = client.get(
+        reverse('detalle_producto', args=['ropa', 'camisetas', 'camiseta-basica'])
+    ).content.decode()
+    assert f'"{settings.SITE_URL}/media/productos/test.jpg"' in content
+    assert 'https://https://' not in content
+    bloques = re.findall(
+        r'<script type="application/ld\+json">(.*?)</script>', content, re.S
+    )
+    assert bloques
+    datos = [json.loads(bloque) for bloque in bloques]
+    producto_ld = next(b for b in datos if b.get('@type') == 'Product')
+    assert producto_ld['image'] == [f'{settings.SITE_URL}/media/productos/test.jpg']
+
+
+@pytest.mark.django_db
+def test_detalle_producto_og_image_usa_primera_imagen(client, producto):
+    ProductoImagenModel.objects.create(
+        producto=producto, imagen='productos/portada.webp', orden=0
+    )
+    content = client.get(
+        reverse('detalle_producto', args=['ropa', 'camisetas', 'camiseta-basica'])
+    ).content.decode()
+    esperado = f'{settings.SITE_URL}/media/productos/portada.webp'
+    assert f'<meta property="og:image" content="{esperado}">' in content
+    assert f'<meta name="twitter:image" content="{esperado}">' in content
+    assert '<meta property="og:type" content="product">' in content
+
+
+@pytest.mark.django_db
+def test_detalle_producto_og_image_cae_al_logo_sin_imagen(client, producto):
+    content = client.get(
+        reverse('detalle_producto', args=['ropa', 'camisetas', 'camiseta-basica'])
+    ).content.decode()
+    assert 'logo_practicasa.png' in content
+    assert '<meta property="og:image" content=""' not in content
 
 
 @pytest.mark.django_db

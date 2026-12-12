@@ -32,6 +32,8 @@
 ## Información de contacto
 
 - WhatsApp: {{ SITE_TELEFONO }}
-- Instagram: @practicasa.nogoya
-- TikTok: @practicasa.arg
-- Facebook: @practicasa.nogoya
+{% if SITE_LOCAL.direccion %}- Dirección: {{ SITE_LOCAL.direccion }}{% if SITE_LOCAL.ciudad %}, {{ SITE_LOCAL.ciudad }}{% endif %}
+{% endif %}{% if SITE_LOCAL.horario %}- Horario: {{ SITE_LOCAL.horario }}
+{% endif %}- Instagram: {{ SITE_REDES.instagram }}
+- TikTok: {{ SITE_REDES.tiktok }}
+- Facebook: {{ SITE_REDES.facebook }}

@@ -26,11 +26,13 @@
   "areaServed": "AR",
   "address": {
     "@type": "PostalAddress",
+    {% if SITE_LOCAL.direccion %}"streetAddress": "{{ SITE_LOCAL.direccion|escapejs }}",{% endif %}
     "addressLocality": "Nogoyá",
     "addressRegion": "Entre Ríos",
     "addressCountry": "AR"
   },
-  "hasMap": "https://maps.app.goo.gl/qnbGySEidAAfJNB78",
+  {% if SITE_LOCAL.horario %}"openingHours": "{{ SITE_LOCAL.horario|escapejs }}",{% endif %}
+  {% if SITE_LOCAL.mapa_url %}"hasMap": "{{ SITE_LOCAL.mapa_url|escapejs }}",{% endif %}
   "sameAs": [
     "{{ SITE_REDES.tiktok }}",
     "{{ SITE_REDES.facebook }}",
