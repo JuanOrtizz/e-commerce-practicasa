@@ -215,6 +215,11 @@ class ConfirmacionForm(forms.Form):
     )
 
 
+class VentaArrepentimientoChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, obj):
+        return f'Venta #{obj.id}'
+
+
 class SolicitudArrepentimientoForm(forms.ModelForm):
     fecha_recepcion = forms.DateField(
         label='Fecha de recepción',
@@ -248,6 +253,7 @@ class SolicitudArrepentimientoForm(forms.ModelForm):
     class Meta:
         model = SolicitudArrepentimientoModel
         fields = ['venta', 'fecha_recepcion', 'motivo']
+        field_classes = {'venta': VentaArrepentimientoChoiceField}
         widgets = {
             'venta': forms.Select(attrs={'class': 'form-select', 'id': 'id_venta'}),
             'motivo': forms.Textarea(attrs={

@@ -15,6 +15,7 @@ from django.urls import reverse
 
 from usuarios.models import UsuarioModel
 from ventas import mp
+from ventas.forms import SolicitudArrepentimientoForm
 from ventas.models import PagoModel, SolicitudArrepentimientoModel, VentaItemModel, VentaModel
 from ventas.services import crear_venta_confirmada_service
 
@@ -1750,6 +1751,17 @@ def test_mis_compras_muestra_boton_arrepentimiento_solo_con_confirmadas(client_l
     assert 'id="formArrepentimiento"' in contenido
     assert f'<option value="{confirmada.id}"' in contenido
     assert f'<option value="{VentaModel.objects.get(estado=VentaModel.EstadoChoices.PENDIENTE).id}"' not in contenido
+
+
+@pytest.mark.django_db
+def test_form_arrepentimiento_muestra_venta_sin_nombre_comprador(usuario, producto):
+    venta = _crear_venta_arrepentimiento(usuario, producto)
+
+    html = str(SolicitudArrepentimientoForm(usuario=usuario)['venta'])
+
+    assert f'value="{venta.id}"' in html
+    assert f'>Venta #{venta.id}<' in html
+    assert 'Cliente Test' not in html
 
 
 @pytest.mark.django_db
