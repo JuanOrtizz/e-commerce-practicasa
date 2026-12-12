@@ -41,6 +41,9 @@ class VentaModel(models.Model):
     provincia = models.CharField(max_length=100, null=True, blank=True)
     codigo_postal = models.CharField(max_length=10, null=True, blank=True)
     notas = models.TextField(null=True, blank=True)
+    acepto_terminos = models.BooleanField(default=False)
+    fecha_aceptacion = models.DateTimeField(null=True, blank=True)
+    version_legal = models.CharField(max_length=20, blank=True)
     subtotal = models.DecimalField(max_digits=10, decimal_places=2)
     costo_envio = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     total = models.DecimalField(max_digits=10, decimal_places=2)
@@ -69,6 +72,49 @@ class VentaModel(models.Model):
         return (
             self.pagos.filter(estado=PagoModel.EstadoChoices.APROBADO).count() > 1
         )
+
+
+class SolicitudArrepentimientoModel(models.Model):
+    class EstadoChoices(models.TextChoices):
+        PENDIENTE = 'pendiente', 'Pendiente'
+        DEVUELTO = 'devuelto', 'Devuelto'
+        CANCELADO = 'cancelado', 'Cancelado'
+
+    codigo = models.CharField(max_length=20, unique=True, db_index=True)
+    venta = models.ForeignKey(
+        VentaModel, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='arrepentimientos'
+    )
+    usuario = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+        related_name='arrepentimientos'
+    )
+    nombre = models.CharField(max_length=150)
+    email = models.EmailField()
+    telefono = models.CharField(max_length=20)
+    fecha_recepcion = models.DateField()
+    motivo = models.TextField(blank=True)
+    estado = models.CharField(
+        max_length=20, choices=EstadoChoices.choices, default=EstadoChoices.PENDIENTE
+    )
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'ventas_arrepentimientos'
+        verbose_name = 'Solicitud de arrepentimiento'
+        verbose_name_plural = 'Solicitudes de arrepentimiento'
+        ordering = ['-created_at']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['venta'],
+                condition=models.Q(estado='pendiente'),
+                name='unique_arrepentimiento_pendiente_por_venta',
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.codigo} - Venta {self.venta_id}'
 
 
 class PagoModel(models.Model):

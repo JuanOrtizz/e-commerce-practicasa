@@ -1,0 +1,90 @@
+{% extends 'panel_admin/base.html' %}
+
+{% load static %}
+
+{% block title %}Arrepentimientos | Practicasa{% endblock %}
+
+{% block titulo_pagina %}Arrepentimientos{% endblock %}
+
+{% block content %}
+<p class="text-muted mb-2"><span id="arrepentimientos-count">{{ arrepentimientos|length }}</span> solicitudes.</p>
+
+<div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+    <select id="filtro-arrepentimientos" class="form-select form-select-sm w-auto" aria-label="Filtrar solicitudes">
+        <option value="todas">Todas</option>
+        <option value="pendiente">Pendientes</option>
+        <option value="devuelto">Devueltas</option>
+        <option value="cancelado">Canceladas</option>
+    </select>
+    <select id="orden-arrepentimientos" class="form-select form-select-sm w-auto" aria-label="Ordenar solicitudes">
+        <option value="recientes">Más recientes</option>
+        <option value="antiguas">Más antiguas</option>
+    </select>
+</div>
+
+<div class="panel-card p-3">
+    <div class="table-responsive">
+        <table class="table panel-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th class="text-nowrap">Código</th>
+                    <th class="text-nowrap">Pedido</th>
+                    <th class="text-nowrap">Cliente</th>
+                    <th class="text-nowrap">Contacto</th>
+                    <th class="text-nowrap">Recepción</th>
+                    <th class="text-nowrap">Motivo</th>
+                    <th class="text-nowrap">Solicitado</th>
+                    <th class="text-nowrap">Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for solicitud in arrepentimientos %}
+                <tr id="arrepentimiento-{{ solicitud.id }}" class="arrepentimiento-item" data-fecha="{{ solicitud.created_at|date:'c' }}" data-estado="{{ solicitud.estado }}">
+                    <td class="fw-bold text-nowrap">{{ solicitud.codigo }}</td>
+                    <td class="text-nowrap">
+                        {% if solicitud.venta %}
+                            <a class="text-decoration-none" href="{% url 'panel_venta_detalle' solicitud.venta.id %}">#{{ solicitud.venta.id }}</a>
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                    <td>{{ solicitud.nombre }}</td>
+                    <td>
+                        <a class="text-decoration-none" href="mailto:{{ solicitud.email }}">{{ solicitud.email }}</a>
+                        <span class="d-block text-muted small">{{ solicitud.telefono }}</span>
+                    </td>
+                    <td class="text-nowrap">{{ solicitud.fecha_recepcion|date:'d/m/Y' }}</td>
+                    <td class="small">{{ solicitud.motivo|default:'—'|truncatechars:50 }}</td>
+                    <td class="text-nowrap">{{ solicitud.created_at|date:'d/m/Y H:i' }}</td>
+                    <td class="text-nowrap">
+                        <form method="post" action="{% url 'panel_arrepentimiento_estado' solicitud.id %}" class="arrepentimiento-estado-form d-flex flex-column gap-1">
+                            {% csrf_token %}
+                            <select name="estado" class="form-select form-select-sm" aria-label="Estado de la solicitud {{ solicitud.codigo }}">
+                                {% for valor, etiqueta in estados %}
+                                    <option value="{{ valor }}" {% if solicitud.estado == valor %}selected{% endif %}>{{ etiqueta }}</option>
+                                {% endfor %}
+                            </select>
+                            <span class="badge {% if solicitud.estado == 'pendiente' %}text-bg-warning{% elif solicitud.estado == 'devuelto' %}text-bg-success{% else %}text-bg-danger{% endif %}">{{ solicitud.get_estado_display }}</span>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-4">No hay solicitudes de arrepentimiento.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% if arrepentimientos %}
+            <div id="no-arrepentimientos-message" class="d-none">
+                <p class="text-center text-muted py-4 mb-0">No hay solicitudes con ese estado.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+    <script type="module" src="{% static 'panel_admin/js/arrepentimientosLista.js' %}"></script>
+    <script type="module" src="{% static 'panel_admin/js/arrepentimientoEstadoForm.js' %}"></script>
+{% endblock %}

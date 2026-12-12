@@ -52,7 +52,7 @@ def revertir_totales_metodo_pago(apps, schema_editor):
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('ventas', '0013_alter_ventaitemmodel_nombre_producto_and_more'),
+        ('ventas', '0016_alter_ventaitemmodel_nombre_producto_and_more'),
     ]
 
     operations = [

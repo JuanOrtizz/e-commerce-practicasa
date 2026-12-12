@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('ventas', '0012_pagomodel_cuotas_pagomodel_metodo_pago_mp_and_more'),
+        ('ventas', '0015_alter_arrepentimiento_estado'),
     ]
 
     operations = [

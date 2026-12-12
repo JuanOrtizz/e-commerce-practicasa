@@ -230,3 +230,6 @@ if R2_ACCESS_KEY_ID:
 else:
     MEDIA_URL = "/media/"
     MEDIA_ROOT = BASE_DIR / "media"
+
+# Legales
+LEGAL_VERSION = config("LEGAL_VERSION", default="1.0")

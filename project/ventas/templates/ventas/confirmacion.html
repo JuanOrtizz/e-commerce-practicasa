@@ -72,8 +72,16 @@
         <div class="col-lg-4">
             <div class="ventas-sidebar">
                 {% include 'ventas/_resumen_pedido.html' with modo_precio=modo_precio %}
-                <form method="post" id="form-confirmacion">
+                <form method="post" id="form-confirmacion" novalidate>
                     {% csrf_token %}
+                    <div class="form-check mb-3 text-start">
+                        {{ form.acepto_terminos }}
+                        <label class="form-check-label small" for="id_acepto_terminos">
+                            Acepto los <a href="{% url 'terminos_y_condiciones' %}" target="_blank" rel="noopener">Términos y Condiciones</a>
+                            y la <a href="{% url 'politicas_de_privacidad' %}" target="_blank" rel="noopener">Política de Privacidad</a>.
+                        </label>
+                        <div class="invalid-feedback d-block{% if not form.acepto_terminos.errors %} invisible{% endif %}" id="acepto_terminos-error">Tenés que aceptar los Términos y Condiciones y la Política de Privacidad para continuar.</div>
+                    </div>
                     <div class="d-grid gap-2">
                         <button class="btn btn-enviar text-white fw-bold py-2" type="submit" id="btn-submit">
                             <span id="btn-text">Confirmar compra</span>
@@ -86,4 +94,8 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'ventas/js/confirmacion.js' %}"></script>
 {% endblock %}

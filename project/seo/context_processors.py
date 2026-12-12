@@ -58,6 +58,13 @@ def seo_info(request):
             'horario': datos_local.get('horario', ''),
             'mapa_url': _mapa_link(datos_local),
         },
+        'SITE_EMAIL': getattr(settings, 'EMAIL_COMERCIO', ''),
+        'SITE_DIRECCION': datos_local.get('direccion') or '',
+        'SITE_CIUDAD': datos_local.get('ciudad') or '',
+        'SITE_HORARIO': datos_local.get('horario') or '',
+        'LEGAL_VERSION': getattr(settings, 'LEGAL_VERSION', '1.0'),
+        'PEDIDO_TTL_HORAS': getattr(settings, 'PEDIDO_TTL_HORAS', 4),
+        'MAX_PEDIDOS_PENDIENTES': getattr(settings, 'MAX_PEDIDOS_PENDIENTES', 2),
         'SITE_REDES': {
             'tiktok': 'https://www.tiktok.com/@practicasa.arg',
             'facebook': 'https://www.facebook.com/practicasa.nogoya#',

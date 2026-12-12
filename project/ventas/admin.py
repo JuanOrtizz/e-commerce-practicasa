@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import PagoModel, VentaItemModel, VentaModel
+from .models import PagoModel, SolicitudArrepentimientoModel, VentaItemModel, VentaModel
 from .services import eliminar_venta_service
 
 
@@ -32,6 +32,17 @@ class VentaAdmin(admin.ModelAdmin):
         for venta in queryset:
             eliminar_venta_service(venta)
         super().delete_queryset(request, queryset)
+
+
+@admin.register(SolicitudArrepentimientoModel)
+class SolicitudArrepentimientoAdmin(admin.ModelAdmin):
+    list_display = ['codigo', 'venta', 'nombre', 'estado', 'fecha_recepcion', 'created_at']
+    list_filter = ['estado', 'created_at']
+    search_fields = ['codigo', 'nombre', 'email']
+    readonly_fields = [
+        'codigo', 'venta', 'usuario', 'nombre', 'email', 'telefono',
+        'fecha_recepcion', 'motivo', 'created_at', 'updated_at',
+    ]
 
 
 @admin.register(PagoModel)

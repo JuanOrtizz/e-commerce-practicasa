@@ -1,31 +1,99 @@
 # Changelog
 ---
 
-## [v0.23.0] - 2026-12-04
+## [v0.24.0] - 2026-12-11
 ### Rama: feature/r2-storage
 #### Features
-- Agrego la sección de Categorías al index con todas las categorías en orden alfabético, cards rectangulares centradas y botón "Ver todas las categorías" cuando hay más de 8
-- Animo la apertura y el cierre de la grilla de categorías con GSAP: despliegue de altura y entrada escalonada de las categorías ocultas
-- Agrego el panel de Contacto al index con WhatsApp, formulario y "Cómo llegar"
-- Muevo el banner de confianza (envíos, pagos y atención) arriba del panel de contacto
-- Oculto completas las secciones Destacados, Ofertas y Última unidad cuando no tienen productos y muestro la card "Ver más" solo con más de 4 productos
-- Expongo SITE_WHATSAPP_URL y SITE_LOCAL (ciudad, dirección, horario y mapa) desde el context processor de seo
-- Normalizo las URLs de Google Maps Embed a un link de direcciones real para el botón "Cómo llegar"
+- Configuro Cloudflare R2 con django-storages y boto3 para almacenar las imágenes de productos, con media local como fallback cuando no hay credenciales
+- Comprimo las imágenes de producto a WebP con tamaño máximo configurable y elimino los archivos huérfanos al reemplazarlas o borrarlas
+- Reemplazo los selects nativos por desplegables modernos con mejora progresiva, navegación por teclado y atributos ARIA, manteniendo el select original para formularios y eventos
+- Agrego el contador de productos del carrito en el header con badge animado y actualización en vivo
+- Modernizo el index con la sección de Categorías en orden alfabético y grilla expandible, el panel de Contacto con WhatsApp y "Cómo llegar", el banner de confianza reubicado y las secciones condicionales de Destacados, Ofertas y Última unidad
+- Agrego el panel de filtros de productos con secciones, chips y estados activos, y el filtro de precios con barra doble
+- Expongo SITE_WHATSAPP_URL y SITE_LOCAL (ciudad, dirección, horario y mapa) desde el context processor de seo y normalizo las URLs de Google Maps Embed a links de direcciones reales
+- Incrusto el logo de Practicasa por CID en los emails de consulta, factura y reembolso; el reset de contraseña usa SITE_URL
+- Uso precios de transferencia en las ventas sin Mercado Pago, con migración de datos que recalcula el subtotal y el total de las ventas existentes
 #### Fixes
-- Corrijo los selects flotantes del admin: label arriba del select y en negro, con el borde rojo de validación solo en el select
-- Corrijo el toast de SweetAlert forzando display flex (SweetAlert lo setea inline a grid) y reduzco el padding
-- Limpio las propiedades transform y opacity inline que dejaban las animaciones de GSAP al terminar, que bloqueaban los hover CSS de cards y botones
-- Desactivo pointer-events en las filas durante la animación de entrada para que el hover no se dispare mientras las cards se mueven
-- Corrijo el estiramiento de las categorías fijas al abrir y cerrar la grilla con align-content: flex-start
-- Recalculo los ScrollTrigger al terminar la carga para que no queden cards sin animar
+- Corrijo la imagen del JSON-LD y las metatags Open Graph y Twitter de producto para que usen la URL absoluta del storage (R2) mediante el filtro absolute_url
+- Completo el JSON-LD de Store con dirección, horario y mapa desde SITE_LOCAL y agrego areaServed
+- Completo llms.txt con dirección, horario y las URLs completas de las redes sociales
+- Corrijo los selects flotantes del admin: label arriba a la izquierda en negro y borde rojo de validación solo en el select
+- Unifico las validaciones de los formularios de creación de categoría, color, medida y subcategoría en validarCampos
+- Limito el stock a 0-1000, amplío los slugs de producto a 200 caracteres y los de categoría y subcategoría a 100, y los teléfonos de consulta a 25
+- Muestro siempre las descripciones de envío y pago en el detalle de venta, sin ocultarlas en mobile
+- Corrijo el toast de SweetAlert forzando display flex y reduciendo el padding
+- Corrijo las animaciones de GSAP: limpio transform y opacity al terminar, desactivo pointer-events durante la entrada, evito el estiramiento de las categorías fijas y recalculo los ScrollTrigger al cargar
+- Evito desbordes en las cards de categoría del index limitando el título a dos líneas
+- Ajusto el alto del panel de filtros a su contenido
+#### Style
+- Unifico la escala tipográfica responsive y normalizo títulos, párrafos y controles
+- Agrando los iconos del carrito y del menú en pantallas chicas
+- Mejoro el espaciado, el stepper y las tipografías del carrito en mobile
+- Rediseño el panel de filtros y las cards de producto con chips y estados activos
 #### Performance
-- Activo ignoreMobileResize en ScrollTrigger para evitar el refresh de todos los triggers cuando aparece o desaparece la barra del navegador en mobile
-- Agrupo los listeners de scroll y resize de las filas de productos con requestAnimationFrame y los marco passive
 - Difiero las imágenes de productos y logos con loading="lazy" y decoding="async", y priorizo la primera imagen del hero con fetchpriority="high"
+- Activo ignoreMobileResize en ScrollTrigger y agrupo los listeners de scroll y resize con requestAnimationFrame y passive
 #### Tests
 - Agrego tests de categorías ordenadas, producto repetible entre secciones y render condicional del index
 - Agrego tests de los datos de contacto y de la normalización del link de Google Maps
+- Agrego tests de compresión WebP, limpieza de archivos huérfanos, storage R2 y filtros de productos
+- Agrego tests del contador del carrito y del cálculo de precios según medio de pago
+- Agrego tests del JSON-LD, Open Graph y llms.txt con SITE_LOCAL y URLs absolutas
 - Aíslo la media y los estáticos de los tests en un directorio temporal y en el storage local, para que no escriban en R2 ni en media/ y no dependan de collectstatic
+#### Docs
+- Actualizo CHANGELOG.md con v0.24.0
+---
+## [v0.23.0] - 2026-12-11
+### Rama: chore/legales
+#### Features
+- Agrego el "Botón de arrepentimiento" en Mis compras, visible solo con compras confirmadas, con modal y formulario para registrar la solicitud
+- Agrego el modelo SolicitudArrepentimientoModel (migración 0014) con código de constancia ARR-XXXXXX, venta, usuario, datos de contacto, fecha de recepción, motivo, estado y timestamps, limitando a una solicitud pendiente por venta
+- Agrego el servicio crear_solicitud_arrepentimiento_service con generación de código y envío de emails al comercio y al cliente (template email_arrepentimiento.html)
+- Agrego el acceso "Derecho de arrepentimiento" en el footer: sin sesión o sin compras confirmadas redirige a legales (#arrepentimiento); con sesión y compras confirmadas redirige a Mis compras y resalta el botón
+- Agrego un calendario propio para la fecha de recepción, con navegación mensual, días futuros deshabilitados, "hoy" marcado y cierre con Escape, clic afuera o scroll
+- Agrego la sección de arrepentimientos en /panel-admin/ con filtro por estado, orden por fecha, tabla completa y cambio de estado por fila
+- Agrego los estados pendiente, devuelto y cancelado (migración 0015) y el registro de la solicitud en el Django admin
+#### Fixes
+- Muestro los errores del formulario de arrepentimiento por campo, tanto en cliente como desde el servidor, y dejo SweetAlert solo para errores generales o de red
+- Reemplazo el globo nativo del checkbox de términos en confirmación por un mensaje personalizado que reserva su espacio y no mueve el layout
+- Hago que el resaltado del botón de arrepentimiento pulse y vuelva a su estado original a los pocos segundos o al abrir el modal
+- Corrijo el cambio de estado en el panel de arrepentimientos: el FormData se construye antes de deshabilitar el select, que llegaba vacío y devolvía "Estado de solicitud inválido"
+- LEGAL_VERSION en settings para no romper la confirmación de compra ni la evidencia de aceptación
+- Quito "(art. 34, Ley N.º 24.240)" de la descripción del formulario de arrepentimiento
+#### Style
+- Agrego el pulso y los estilos del calendario en mis_compras.css
+- Ajusto el mensaje de términos de confirmación para que ocupe su espacio desde el inicio
+#### Refactor
+- Acepto la fecha de recepción en formato dd/mm/aaaa y también ISO en el backend para mantener compatibilidad
+- Mantengo la lógica de negocio en services.py (crear_solicitud_arrepentimiento_service) y las vistas solo orquestan
+#### Tests
+- Agrego tests del flujo de arrepentimiento: creación, email, código, rechazo de ventas de otro usuario, fecha futura, declaración obligatoria, duplicados y formato dd/mm/aaaa
+- Agrego tests del footer y sus redirecciones según sesión y compras confirmadas
+- Agrego tests del panel de arrepentimientos: listado, filtros, cambio de estado válido/inválido y permisos
+- Agrego tests del resaltado del botón con y sin el parámetro destacar
+- Suite completa: 548 passed
+#### Docs
+- Actualizo el texto legal 2.5 de cambios y devoluciones para mencionar el botón de arrepentimiento
+- Actualizo CHANGELOG.md con v0.23.0
+---
+## [v0.22.0] - 2026-11-24
+### Rama: feature/mis-compras
+#### Features
+- Agrego la página "Mis compras" con acceso desde el header para usuarios autenticados y los pedidos agrupados por estado (Pendientes, Confirmados y Cancelados), mostrando solo las secciones con pedidos
+- Hago cada pedido un desplegable que arranca cerrado, con encabezado clickeable (número de pedido, resumen del primer producto, fecha y total) y productos y acciones dentro
+- Muestro el precio unitario aplicado según el medio de pago: precio de transferencia con transferencia y precio normal con efectivo o Mercado Pago, con el original tachado cuando hay promoción
+- Unifico el botón "Ver pedido" y su destino según el medio de pago (pago para Mercado Pago, pago_local para efectivo y transferencia)
+#### Fixes
+- Limito la solicitud de cancelación por WhatsApp a pedidos pendientes que no sean de Mercado Pago, ocultándola en pedidos confirmados y cancelados
+- Quito el prefetch de pagos en Mis compras porque no se usa en esta pantalla
+- Elimino la miniatura de portada de la cabecera del pedido y limpio el service/CSS asociados
+#### Style
+- Convierto cada pedido en una card con hover elevado, borde marrón suave y flecha animada al desplegar, y uso el badge rojo de cancelado consistente con el panel
+- Reemplazo las líneas internas entre productos por espaciado y fondo suave, dejando solo el separador entre el encabezado y el contenido desplegable
+#### Refactor
+- Muevo los estilos propios de Mis compras a mis_compras.css y renombro las clases a mis-compras-* para no afectar los estilos compartidos del flujo de compra
+#### Tests
+- Agrego tests del servicio y de la vista de mis compras: agrupamiento, desplegables, precios por medio de pago y matriz de cancelación, y actualizo asserts tras las correcciones de la cabecera
 #### Docs
 - Actualizo CHANGELOG.md con v0.22.0
 ---

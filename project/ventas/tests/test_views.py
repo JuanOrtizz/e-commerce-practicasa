@@ -2,9 +2,12 @@ import hashlib
 import hmac
 import json
 import time
+from datetime import date, timedelta
+from decimal import Decimal
 
 import pytest
 
+from django.conf import settings
 from django.core import mail
 from django.core.cache import cache
 from django.test import override_settings
@@ -12,7 +15,8 @@ from django.urls import reverse
 
 from usuarios.models import UsuarioModel
 from ventas import mp
-from ventas.models import PagoModel, VentaModel
+from ventas.forms import SolicitudArrepentimientoForm
+from ventas.models import PagoModel, SolicitudArrepentimientoModel, VentaItemModel, VentaModel
 from ventas.services import crear_venta_confirmada_service
 
 
@@ -279,13 +283,28 @@ def test_flujo_completo_efectivo(client_logueado, datos_checkout):
     assert response.status_code == 302
     assert response.url == '/ventas/confirmacion/'
 
-    response = client_logueado.post('/ventas/confirmacion/', {})
+    response = client_logueado.post('/ventas/confirmacion/', {'acepto_terminos': 'on'})
     assert response.status_code == 302
     assert response.url.startswith('/ventas/pago-local/')
 
     venta = VentaModel.objects.get()
     assert venta.metodo_pago == 'efectivo'
     assert venta.estado == VentaModel.EstadoChoices.PENDIENTE
+    assert venta.acepto_terminos is True
+    assert venta.fecha_aceptacion is not None
+    assert venta.version_legal == settings.LEGAL_VERSION
+
+
+def test_confirmacion_sin_aceptar_terminos_no_crea_venta(client_logueado, datos_checkout):
+    client_logueado.post('/ventas/checkout/', datos_checkout)
+    client_logueado.post('/ventas/envio/', {'metodo_envio': 'retiro_local'})
+    client_logueado.post('/ventas/metodo-pago/', {'metodo_pago': 'efectivo'})
+
+    response = client_logueado.post('/ventas/confirmacion/', {})
+
+    assert response.status_code == 200
+    assert 'Tenés que aceptar' in response.content.decode()
+    assert VentaModel.objects.count() == 0
 
 
 @override_settings(
@@ -313,7 +332,7 @@ def test_flujo_completo_transferencia_muestra_datos_bancarios(
     client_logueado.post('/ventas/checkout/', datos_checkout)
     client_logueado.post('/ventas/envio/', {'metodo_envio': 'retiro_local'})
     client_logueado.post('/ventas/metodo-pago/', {'metodo_pago': 'transferencia'})
-    response = client_logueado.post('/ventas/confirmacion/', {})
+    response = client_logueado.post('/ventas/confirmacion/', {'acepto_terminos': 'on'})
     assert response.status_code == 302
     assert response.url.startswith('/ventas/pago-local/')
 
@@ -360,7 +379,7 @@ def test_flujo_completo_efectivo_envia_factura(client_logueado, datos_checkout):
     client_logueado.post('/ventas/checkout/', datos_checkout)
     client_logueado.post('/ventas/envio/', {'metodo_envio': 'retiro_local'})
     client_logueado.post('/ventas/metodo-pago/', {'metodo_pago': 'efectivo'})
-    response = client_logueado.post('/ventas/confirmacion/', {})
+    response = client_logueado.post('/ventas/confirmacion/', {'acepto_terminos': 'on'})
     assert response.status_code == 302
 
     venta = VentaModel.objects.get()
@@ -397,7 +416,7 @@ def test_confirmacion_mercado_pago_redirige_a_mp_sin_email(client_logueado, dato
     client_logueado.post('/ventas/checkout/', datos_checkout)
     client_logueado.post('/ventas/envio/', {'metodo_envio': 'retiro_local'})
     client_logueado.post('/ventas/metodo-pago/', {'metodo_pago': 'mercado_pago'})
-    response = client_logueado.post('/ventas/confirmacion/', {})
+    response = client_logueado.post('/ventas/confirmacion/', {'acepto_terminos': 'on'})
     assert response.status_code == 302
     assert response.url == f'https://pay.mp/{preference_id}'
 
@@ -428,7 +447,7 @@ def test_confirmacion_mp_falla_y_el_carrito_queda_intacto(client_logueado, carri
     client_logueado.post('/ventas/checkout/', datos_checkout)
     client_logueado.post('/ventas/envio/', {'metodo_envio': 'retiro_local'})
     client_logueado.post('/ventas/metodo-pago/', {'metodo_pago': 'mercado_pago'})
-    response = client_logueado.post('/ventas/confirmacion/', {})
+    response = client_logueado.post('/ventas/confirmacion/', {'acepto_terminos': 'on'})
     assert response.status_code == 200
     assert b'No pudimos iniciar el pago' in response.content
     assert VentaModel.objects.count() == 0
@@ -1373,7 +1392,7 @@ def test_confirmacion_mercado_pago_sin_token_no_crea_venta(client_logueado, usua
         client_logueado.post('/ventas/checkout/', datos_checkout)
         client_logueado.post('/ventas/envio/', {'metodo_envio': 'retiro_local'})
         client_logueado.post('/ventas/metodo-pago/', {'metodo_pago': 'mercado_pago'})
-        response = client_logueado.post('/ventas/confirmacion/', {})
+        response = client_logueado.post('/ventas/confirmacion/', {'acepto_terminos': 'on'})
     assert response.status_code == 200
     assert b'disponible' in response.content
     assert VentaModel.objects.count() == 0
@@ -1449,3 +1468,462 @@ def test_pago_view_post_no_repaga_tras_reembolso(
     assert response.status_code == 200
     assert llamadas == []
     assert venta.pagos.count() == 1
+
+
+def test_mis_compras_requiere_login(client):
+    response = client.get('/ventas/mis-compras/')
+    assert response.status_code == 302
+    assert '/usuarios/login/' in response.headers.get('Location', '')
+
+
+@pytest.mark.django_db
+def test_mis_compras_muestra_solo_las_ventas_del_usuario(client_logueado, usuario, producto):
+    otro_usuario = UsuarioModel.objects.create_user(
+        email='otro@example.com',
+        nombre_completo='Otro Cliente',
+        password='TestPass123',
+    )
+    venta = VentaModel.objects.create(
+        usuario=usuario,
+        metodo_envio=VentaModel.MetodoEnvioChoices.RETIRO_LOCAL,
+        metodo_pago=VentaModel.MetodoPagoChoices.EFECTIVO,
+        nombre='Cliente Test',
+        email='cliente@example.com',
+        telefono='3434567890',
+        subtotal=Decimal('15000'),
+        total=Decimal('13500'),
+    )
+    VentaItemModel.objects.create(
+        venta=venta,
+        producto=producto,
+        cantidad=1,
+        precio_unitario=Decimal('15000'),
+        precio_transferencia_unitario=Decimal('13500'),
+    )
+    otra_venta = VentaModel.objects.create(
+        usuario=otro_usuario,
+        metodo_envio=VentaModel.MetodoEnvioChoices.RETIRO_LOCAL,
+        metodo_pago=VentaModel.MetodoPagoChoices.EFECTIVO,
+        nombre='Otro Cliente',
+        email='otro@example.com',
+        telefono='3434567890',
+        subtotal=Decimal('15000'),
+        total=Decimal('13500'),
+    )
+
+    response = client_logueado.get('/ventas/mis-compras/')
+    contenido = response.content.decode()
+
+    assert response.status_code == 200
+    assert f'Pedido #{venta.id}' in contenido
+    assert 'Camiseta básica' in contenido
+    assert '$13.500,00' in contenido
+    assert f'Pedido #{otra_venta.id}' not in contenido
+    assert 'btn-enviar' in contenido
+    assert 'text-bg-warning' in contenido
+    assert 'Pendientes (1)' in contenido
+    assert 'mis_compras.css' in contenido
+    assert 'mis-compras-card' in contenido
+    assert 'mis-compras-portada' not in contenido
+    assert 'mis-compras-estado-icon">schedule' in contenido
+    assert 'mis-compras-item' in contenido
+    assert 'ventas-resumen-item-last' not in contenido
+    assert '$15.000,00' in contenido
+    assert 'data-bs-toggle="collapse"' in contenido
+    assert f'data-bs-target="#pedido-{venta.id}"' in contenido
+    assert f'id="pedido-{venta.id}"' in contenido
+    assert f'aria-controls="pedido-{venta.id}"' in contenido
+    assert 'aria-expanded="false"' in contenido
+    assert 'keyboard_arrow_down' in contenido
+    inicio = contenido.index('mis-compras-toggle')
+    fin = contenido.index('class="collapse"', inicio)
+    assert f'Pedido #{venta.id}' in contenido[inicio:fin]
+    assert 'Camiseta básica' in contenido[inicio:fin]
+    assert 'Solicitar cancelación' not in contenido[inicio:fin]
+    cuerpo = contenido[fin:contenido.index('</article>', fin)]
+    assert 'Solicitar cancelación' in cuerpo
+    assert 'Ver pedido' in cuerpo
+    assert cuerpo.count('border-top') == 1
+
+
+@pytest.mark.django_db
+def test_mis_compras_resumen_muestra_primer_producto_y_cantidad(client_logueado, usuario, producto):
+    venta = VentaModel.objects.create(
+        usuario=usuario,
+        metodo_envio=VentaModel.MetodoEnvioChoices.RETIRO_LOCAL,
+        metodo_pago=VentaModel.MetodoPagoChoices.EFECTIVO,
+        nombre='Cliente Test',
+        email='cliente@example.com',
+        telefono='3434567890',
+        subtotal=Decimal('25000'),
+        total=Decimal('22500'),
+    )
+    VentaItemModel.objects.create(
+        venta=venta,
+        producto=producto,
+        nombre_producto='Camiseta básica',
+        cantidad=1,
+        precio_unitario=Decimal('15000'),
+        precio_transferencia_unitario=Decimal('13500'),
+    )
+    VentaItemModel.objects.create(
+        venta=venta,
+        producto=producto,
+        nombre_producto='Pantalón negro',
+        cantidad=2,
+        precio_unitario=Decimal('10000'),
+        precio_transferencia_unitario=Decimal('9000'),
+    )
+
+    contenido = client_logueado.get('/ventas/mis-compras/').content.decode()
+
+    assert 'Camiseta básica y 1 producto más' in contenido
+    assert 'mis-compras-portada' not in contenido
+
+
+@pytest.mark.django_db
+def test_mis_compras_muestra_precio_unitario_segun_metodo_pago(client_logueado, usuario, producto):
+    def crear_venta(metodo_pago):
+        return VentaModel.objects.create(
+            usuario=usuario,
+            metodo_envio=VentaModel.MetodoEnvioChoices.RETIRO_LOCAL,
+            metodo_pago=metodo_pago,
+            nombre='Cliente Test',
+            email='cliente@example.com',
+            telefono='3434567890',
+            subtotal=Decimal('15000'),
+            total=Decimal('13500'),
+        )
+
+    def crear_item(venta):
+        return VentaItemModel.objects.create(
+            venta=venta,
+            producto=producto,
+            nombre_producto='Camiseta básica',
+            cantidad=1,
+            precio_unitario=Decimal('15000'),
+            precio_transferencia_unitario=Decimal('13500'),
+            precio_original_unitario=Decimal('18000'),
+            precio_transferencia_original_unitario=Decimal('16000'),
+            promocion='10%',
+        )
+
+    transferencia = crear_venta(VentaModel.MetodoPagoChoices.TRANSFERENCIA)
+    crear_item(transferencia)
+    mercado_pago = crear_venta(VentaModel.MetodoPagoChoices.MERCADO_PAGO)
+    crear_item(mercado_pago)
+
+    contenido = client_logueado.get('/ventas/mis-compras/').content.decode()
+
+    inicio = contenido.index(f'id="pedido-{transferencia.id}"')
+    bloque = contenido[inicio:contenido.index('</article>', inicio)]
+    assert '$13.500,00 con transferencia' in bloque
+    assert '$16.000,00' in bloque
+    assert '$15.000,00' not in bloque
+
+    inicio = contenido.index(f'id="pedido-{mercado_pago.id}"')
+    bloque = contenido[inicio:contenido.index('</article>', inicio)]
+    assert '$15.000,00' in bloque
+    assert '$18.000,00' in bloque
+    assert 'con transferencia' not in bloque
+
+
+@override_settings(DATOS_LOCAL={
+    'nombre': 'Practicasa', 'ciudad': 'Nogoyá', 'direccion': 'Lavalle 994',
+    'horario': '16:00 a 21:00 hs', 'whatsapp': '+54 9 3435 46-8162', 'mapa_url': '',
+})
+@pytest.mark.django_db
+def test_mis_compras_cancelacion_segun_estado_y_metodo_pago(client_logueado, usuario):
+    def crear_venta(metodo_pago, estado=VentaModel.EstadoChoices.PENDIENTE):
+        return VentaModel.objects.create(
+            usuario=usuario,
+            metodo_envio=VentaModel.MetodoEnvioChoices.RETIRO_LOCAL,
+            metodo_pago=metodo_pago,
+            estado=estado,
+            nombre='Cliente Test',
+            email='cliente@example.com',
+            telefono='3434567890',
+            subtotal=Decimal('15000'),
+            total=Decimal('13500'),
+        )
+
+    transferencia = crear_venta(VentaModel.MetodoPagoChoices.TRANSFERENCIA)
+    efectivo_confirmada = crear_venta(
+        VentaModel.MetodoPagoChoices.EFECTIVO, VentaModel.EstadoChoices.CONFIRMADA
+    )
+    mercado_pago = crear_venta(VentaModel.MetodoPagoChoices.MERCADO_PAGO)
+    cancelada = crear_venta(
+        VentaModel.MetodoPagoChoices.EFECTIVO, VentaModel.EstadoChoices.CANCELADA
+    )
+
+    contenido = client_logueado.get('/ventas/mis-compras/').content.decode()
+
+    assert contenido.count('Solicitar cancelación') == 1
+    assert 'https://wa.me/5493435468162' in contenido
+    assert f'%23{transferencia.id}' in contenido
+    assert f'%23{efectivo_confirmada.id}' not in contenido
+    assert f'%23{mercado_pago.id}' not in contenido
+    assert f'%23{cancelada.id}' not in contenido
+    assert 'Continuar pago' not in contenido
+    assert contenido.count('Ver pedido') == 2
+    inicio = contenido.index(f'Pedido #{transferencia.id}')
+    bloque = contenido[inicio:contenido.index('</article>', inicio)]
+    assert bloque.index('Solicitar cancelación') < bloque.index('Ver pedido')
+    inicio = contenido.index(f'id="pedido-{transferencia.id}"')
+    bloque = contenido[inicio:contenido.index('</article>', inicio)]
+    assert 'Solicitar cancelación' in bloque
+    assert 'Ver pedido' in bloque
+    inicio = contenido.index(f'id="pedido-{efectivo_confirmada.id}"')
+    bloque = contenido[inicio:contenido.index('</article>', inicio)]
+    assert 'Solicitar cancelación' not in bloque
+    assert 'text-bg-success' in contenido
+    assert 'text-bg-danger' in contenido
+    assert 'Pendientes (2)' in contenido
+    assert 'Confirmados (1)' in contenido
+    assert 'Cancelados (1)' in contenido
+    assert contenido.index('Pendientes (2)') < contenido.index('Confirmados (1)')
+    assert contenido.index('Confirmados (1)') < contenido.index('Cancelados (1)')
+
+
+def test_mis_compras_sin_ventas_muestra_mensaje(client_logueado):
+    response = client_logueado.get('/ventas/mis-compras/')
+    contenido = response.content.decode()
+
+    assert response.status_code == 200
+    assert 'Todavía no hiciste compras' in contenido
+    assert 'Pendientes (0)' not in contenido
+
+
+@pytest.mark.django_db
+def test_header_oculta_mis_compras_para_anonimo(client):
+    response = client.get(reverse('contacto'))
+    assert response.status_code == 200
+    assert b'Mis compras' not in response.content
+
+
+def test_header_muestra_mis_compras_para_logueado(client_logueado):
+    response = client_logueado.get(reverse('contacto'))
+    assert response.status_code == 200
+    assert b'Mis compras' in response.content
+
+
+def _crear_venta_arrepentimiento(usuario, producto, estado=VentaModel.EstadoChoices.CONFIRMADA):
+    venta = VentaModel.objects.create(
+        usuario=usuario,
+        estado=estado,
+        metodo_envio=VentaModel.MetodoEnvioChoices.RETIRO_LOCAL,
+        metodo_pago=VentaModel.MetodoPagoChoices.EFECTIVO,
+        nombre='Cliente Test',
+        email='cliente@example.com',
+        telefono='3434567890',
+        subtotal=Decimal('15000'),
+        total=Decimal('15000'),
+    )
+    VentaItemModel.objects.create(
+        venta=venta,
+        producto=producto,
+        cantidad=1,
+        precio_unitario=Decimal('15000'),
+        precio_transferencia_unitario=Decimal('13500'),
+    )
+    return venta
+
+
+def test_solicitud_arrepentimiento_requiere_login(client):
+    response = client.post(reverse('solicitud_arrepentimiento'), {})
+    assert response.status_code == 302
+    assert '/usuarios/login/' in response.headers.get('Location', '')
+
+
+@pytest.mark.django_db
+def test_mis_compras_muestra_boton_arrepentimiento_solo_con_confirmadas(client_logueado, usuario, producto):
+    _crear_venta_arrepentimiento(usuario, producto, VentaModel.EstadoChoices.PENDIENTE)
+    response = client_logueado.get(reverse('mis_compras'))
+    assert b'Bot\xc3\xb3n de arrepentimiento' not in response.content
+    assert b'formArrepentimiento' not in response.content
+
+    confirmada = _crear_venta_arrepentimiento(usuario, producto)
+    response = client_logueado.get(reverse('mis_compras'))
+    contenido = response.content.decode()
+
+    assert 'Botón de arrepentimiento' in contenido
+    assert 'id="modalArrepentimiento"' in contenido
+    assert 'id="formArrepentimiento"' in contenido
+    assert f'<option value="{confirmada.id}"' in contenido
+    assert f'<option value="{VentaModel.objects.get(estado=VentaModel.EstadoChoices.PENDIENTE).id}"' not in contenido
+
+
+@pytest.mark.django_db
+def test_form_arrepentimiento_muestra_venta_sin_nombre_comprador(usuario, producto):
+    venta = _crear_venta_arrepentimiento(usuario, producto)
+
+    html = str(SolicitudArrepentimientoForm(usuario=usuario)['venta'])
+
+    assert f'value="{venta.id}"' in html
+    assert f'>Venta #{venta.id}<' in html
+    assert 'Cliente Test' not in html
+
+
+@pytest.mark.django_db
+def test_mis_compras_resalta_boton_con_parametro(client_logueado, usuario, producto):
+    _crear_venta_arrepentimiento(usuario, producto)
+
+    response = client_logueado.get(f"{reverse('mis_compras')}?destacar=arrepentimiento")
+    contenido = response.content.decode()
+
+    assert 'btn-danger arrepentimiento-destacado' in contenido
+
+
+@pytest.mark.django_db
+def test_mis_compras_no_resalta_boton_sin_parametro(client_logueado, usuario, producto):
+    _crear_venta_arrepentimiento(usuario, producto)
+
+    response = client_logueado.get(reverse('mis_compras'))
+    contenido = response.content.decode()
+
+    assert 'btn-outline-danger' in contenido
+    assert 'arrepentimiento-destacado' not in contenido
+
+
+@override_settings(EMAIL_COMERCIO='comercio@test.com')
+@pytest.mark.django_db
+def test_solicitud_arrepentimiento_crea_solicitud_y_envia_emails(client_logueado, usuario, producto):
+    mail.outbox.clear()
+    venta = _crear_venta_arrepentimiento(usuario, producto)
+    fecha_recepcion = date.today() - timedelta(days=2)
+
+    response = client_logueado.post(reverse('solicitud_arrepentimiento'), {
+        'venta': venta.id,
+        'fecha_recepcion': fecha_recepcion.isoformat(),
+        'motivo': 'No era lo que esperaba',
+        'declaracion': 'on',
+    })
+
+    assert response.status_code == 200
+    datos = response.json()
+    assert datos['success'] is True
+    assert datos['creada'] is True
+    assert datos['codigo'].startswith('ARR-')
+
+    solicitud = SolicitudArrepentimientoModel.objects.get()
+    assert solicitud.venta == venta
+    assert solicitud.usuario == usuario
+    assert solicitud.nombre == venta.nombre
+    assert solicitud.email == venta.email
+    assert solicitud.telefono == venta.telefono
+    assert solicitud.fecha_recepcion == fecha_recepcion
+    assert solicitud.motivo == 'No era lo que esperaba'
+    assert solicitud.estado == SolicitudArrepentimientoModel.EstadoChoices.PENDIENTE
+
+    assert len(mail.outbox) == 2
+    destinatarios = [mensaje.to for mensaje in mail.outbox]
+    assert [settings.EMAIL_COMERCIO] in destinatarios
+    assert [venta.email] in destinatarios
+    assert all(datos['codigo'] in mensaje.subject for mensaje in mail.outbox)
+
+
+@pytest.mark.django_db
+def test_solicitud_arrepentimiento_acepta_fecha_dd_mm_aaaa(client_logueado, usuario, producto):
+    venta = _crear_venta_arrepentimiento(usuario, producto)
+    fecha_recepcion = date.today() - timedelta(days=1)
+
+    response = client_logueado.post(reverse('solicitud_arrepentimiento'), {
+        'venta': venta.id,
+        'fecha_recepcion': fecha_recepcion.strftime('%d/%m/%Y'),
+        'declaracion': 'on',
+    })
+
+    assert response.status_code == 200
+    assert response.json()['success'] is True
+    assert SolicitudArrepentimientoModel.objects.get().fecha_recepcion == fecha_recepcion
+
+
+@pytest.mark.django_db
+def test_solicitud_arrepentimiento_rechaza_venta_de_otro_usuario(client_logueado, usuario, producto):
+    otro_usuario = UsuarioModel.objects.create_user(
+        email='otro@example.com',
+        nombre_completo='Otro Cliente',
+        password='TestPass123',
+    )
+    venta_ajena = _crear_venta_arrepentimiento(otro_usuario, producto)
+
+    response = client_logueado.post(reverse('solicitud_arrepentimiento'), {
+        'venta': venta_ajena.id,
+        'fecha_recepcion': date.today().isoformat(),
+        'declaracion': 'on',
+    })
+
+    assert response.status_code == 400
+    assert response.json()['success'] is False
+    assert 'venta' in response.json()['errors']
+    assert SolicitudArrepentimientoModel.objects.count() == 0
+
+
+@pytest.mark.django_db
+def test_solicitud_arrepentimiento_rechaza_fecha_futura(client_logueado, usuario, producto):
+    venta = _crear_venta_arrepentimiento(usuario, producto)
+
+    response = client_logueado.post(reverse('solicitud_arrepentimiento'), {
+        'venta': venta.id,
+        'fecha_recepcion': (date.today() + timedelta(days=1)).isoformat(),
+        'declaracion': 'on',
+    })
+
+    assert response.status_code == 400
+    assert response.json()['success'] is False
+    assert 'fecha_recepcion' in response.json()['errors']
+    assert not SolicitudArrepentimientoModel.objects.exists()
+
+
+@pytest.mark.django_db
+def test_solicitud_arrepentimiento_rechaza_venta_pendiente(client_logueado, usuario, producto):
+    venta = _crear_venta_arrepentimiento(usuario, producto, VentaModel.EstadoChoices.PENDIENTE)
+
+    response = client_logueado.post(reverse('solicitud_arrepentimiento'), {
+        'venta': venta.id,
+        'fecha_recepcion': date.today().isoformat(),
+        'declaracion': 'on',
+    })
+
+    assert response.status_code == 400
+    assert response.json()['success'] is False
+    assert 'venta' in response.json()['errors']
+    assert not SolicitudArrepentimientoModel.objects.exists()
+
+
+@pytest.mark.django_db
+def test_solicitud_arrepentimiento_requiere_declaracion(client_logueado, usuario, producto):
+    venta = _crear_venta_arrepentimiento(usuario, producto)
+
+    response = client_logueado.post(reverse('solicitud_arrepentimiento'), {
+        'venta': venta.id,
+        'fecha_recepcion': date.today().isoformat(),
+    })
+
+    assert response.status_code == 400
+    assert response.json()['success'] is False
+    assert 'declaracion' in response.json()['errors']
+    assert not SolicitudArrepentimientoModel.objects.exists()
+
+
+@override_settings(EMAIL_COMERCIO='comercio@test.com')
+@pytest.mark.django_db
+def test_solicitud_arrepentimiento_no_duplica_pendiente(client_logueado, usuario, producto):
+    mail.outbox.clear()
+    venta = _crear_venta_arrepentimiento(usuario, producto)
+    datos = {
+        'venta': venta.id,
+        'fecha_recepcion': date.today().isoformat(),
+        'declaracion': 'on',
+    }
+
+    primera = client_logueado.post(reverse('solicitud_arrepentimiento'), datos)
+    segunda = client_logueado.post(reverse('solicitud_arrepentimiento'), datos)
+
+    assert primera.status_code == 200
+    assert primera.json()['creada'] is True
+    assert segunda.status_code == 200
+    assert segunda.json()['creada'] is False
+    assert segunda.json()['codigo'] == primera.json()['codigo']
+    assert SolicitudArrepentimientoModel.objects.count() == 1
+    assert len(mail.outbox) == 2

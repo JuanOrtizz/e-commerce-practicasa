@@ -8,7 +8,7 @@ from django.views.decorators.http import require_POST
 from base.forms import ConsultaAdminForm
 from base.models import ConsultaModel
 from ventas.forms import VentaAdminForm
-from ventas.models import PagoModel, VentaItemModel, VentaModel
+from ventas.models import PagoModel, SolicitudArrepentimientoModel, VentaItemModel, VentaModel
 from ventas.services import (
     actualizar_estado_pago_service,
     eliminar_venta_service,
@@ -451,4 +451,38 @@ def pago_estado(request, id):
     return JsonResponse({
         "success": True,
         "message": mensaje,
+    })
+
+
+@requiere_admin
+def lista_arrepentimientos(request):
+    arrepentimientos = SolicitudArrepentimientoModel.objects.select_related('venta')
+    return render(request, 'panel_admin/arrepentimientos_lista.html', {
+        'arrepentimientos': arrepentimientos,
+        'estados': SolicitudArrepentimientoModel.EstadoChoices.choices,
+    })
+
+
+@require_POST
+@requiere_admin
+def arrepentimiento_estado(request, id):
+    solicitud = get_object_or_404(SolicitudArrepentimientoModel, id=id)
+    nuevo = request.POST.get('estado')
+    if nuevo not in SolicitudArrepentimientoModel.EstadoChoices.values:
+        return JsonResponse({
+            "success": False,
+            "message": "Estado de solicitud inválido.",
+        })
+    if solicitud.estado == nuevo:
+        return JsonResponse({
+            "success": False,
+            "message": "La solicitud ya tiene ese estado.",
+        })
+    solicitud.estado = nuevo
+    solicitud.save(update_fields=['estado', 'updated_at'])
+    return JsonResponse({
+        "success": True,
+        "message": f"Solicitud {solicitud.codigo} marcada como {solicitud.get_estado_display().lower()}.",
+        "estado": solicitud.estado,
+        "estado_display": solicitud.get_estado_display(),
     })

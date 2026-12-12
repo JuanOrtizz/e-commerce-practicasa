@@ -1,161 +1,122 @@
-{% extends 'base.html' %}
+{% extends 'base/legal_base.html' %}
 
-{% load static %}
+{% block title %}Política de Privacidad | Practicasa{% endblock %}
 
-{% block title %}Politicas de Privacidad | Practicasa{% endblock %}
+{% block meta_description %}Política de privacidad de Practicasa: qué datos guardamos, para qué los usamos y cómo ejercer tus derechos.{% endblock %}
 
-{% block meta_description %}Política de privacidad de Practicasa: cómo tratamos tus datos personales al comprar en nuestra tienda online.{% endblock %}
+{% block legal_titulo %}Política de Privacidad{% endblock %}
 
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'base/css/legalesHistoria.css' %}">
-{% endblock %}
+{% block legal_contenido %}
+<section class="legal-seccion mb-4 shadow p-3 rounded-2" id="responsable">
+    <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">1. Responsable del tratamiento</h2>
+    <p><strong>1.1.</strong> El responsable de los datos personales que se recopilan a través de este sitio es
+        Practicasa, con local en {{ SITE_DIRECCION|default:'Lavalle 994' }},
+        {{ SITE_CIUDAD|default:'Nogoyá' }}, Entre Ríos.</p>
+    <p><strong>1.2.</strong> Esta política aplica a la navegación del sitio, al registro de usuarios, a las compras y a
+        las consultas enviadas por los canales de contacto.</p>
+</section>
 
-{% block content %}
-<div class="container my-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-10">
-            <h1 class="text-center mb-2 fw-bold">POLÍTICA DE PRIVACIDAD</h1>
-            <p class="text-center text-muted mb-5 fs-5">PRACTICASA</p>
+<section class="legal-seccion mb-4 shadow p-3 rounded-2" id="datos">
+    <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">2. Datos que recopilamos</h2>
+    <p><strong>2.1.</strong> Datos de la cuenta: email, nombre completo y la contraseña almacenada de forma cifrada.</p>
+    <p><strong>2.2.</strong> Datos de la compra: nombre, email, teléfono, dirección, número, ciudad, provincia, código
+        postal y las notas o referencias que decidas agregar.</p>
+    <p><strong>2.3.</strong> Datos de las consultas enviadas desde el formulario de contacto: nombre, email, teléfono y
+        mensaje.</p>
+    <p><strong>2.4.</strong> Datos de la operación de pago: identificador de Mercado Pago, estado del pago, monto, cuotas
+        y, cuando corresponde, los últimos 4 dígitos de la tarjeta. Nunca guardamos el número completo de la tarjeta ni
+        el código de seguridad.</p>
+    <p><strong>2.5.</strong> Datos técnicos: dirección IP y fecha de las solicitudes, utilizados para seguridad y para
+        limitar intentos abusivos.</p>
+</section>
 
-            <section class="mb-5 shadow p-3 rounded-2">
-                <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">1. ACEPTACIÓN</h2>
-                <p><strong>1.1.</strong> La presente Política de Privacidad regula la utilización del sitio web de
-                    Practicasa y los servicios ofrecidos a través del mismo.</p>
-                <p><strong>1.2.</strong> Al navegar por el sitio, registrarse o realizar una compra, el usuario acepta
-                    expresamente esta Política de Privacidad y los Términos y Condiciones vigentes.</p>
-                <p><strong>1.3.</strong> Practicasa podrá modificar la presente Política de Privacidad en cualquier
-                    momento. Las modificaciones entrarán en vigencia desde su publicación en el sitio web.</p>
-            </section>
+<section class="legal-seccion mb-4 shadow p-3 rounded-2" id="finalidades">
+    <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">3. Para qué usamos los datos</h2>
+    <ul>
+        <li>Gestionar tu cuenta y autenticarte.</li>
+        <li>Procesar, confirmar y entregar tus pedidos.</li>
+        <li>Enviarte el comprobante y las comunicaciones necesarias sobre tu compra.</li>
+        <li>Responder consultas y reclamos.</li>
+        <li>Cumplir obligaciones legales, fiscales y de defensa del consumidor.</li>
+        <li>Prevenir fraudes y usos abusivos del sitio.</li>
+    </ul>
+    <p class="mt-3"><strong>3.1.</strong> No usamos tus datos para enviar publicidad sin tu consentimiento ni los vendemos
+        a terceros.</p>
+</section>
 
-            <section class="mb-5 shadow p-3 rounded-2">
-                <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">2. INFORMACIÓN QUE RECOPILAMOS</h2>
-                <p><strong>2.1.</strong> Podemos recopilar información proporcionada por los usuarios al registrarse,
-                    realizar una compra o contactarse con nosotros, incluyendo:</p>
-                <ul>
-                    <li>Nombre y apellido.</li>
-                    <li>Correo electrónico.</li>
-                    <li>Número de teléfono.</li>
-                    <li>Dirección de entrega y facturación.</li>
-                    <li>Información necesaria para procesar pedidos.</li>
-                </ul>
-                <p><strong>2.2.</strong> Asimismo, podremos recopilar información técnica relacionada con la navegación
-                    del usuario, como:</p>
-                <ul>
-                    <li>Dirección IP.</li>
-                    <li>Tipo de navegador.</li>
-                    <li>Dispositivo utilizado.</li>
-                    <li>Páginas visitadas.</li>
-                    <li>Fecha y hora de acceso.</li>
-                </ul>
-            </section>
+<section class="legal-seccion mb-4 shadow p-3 rounded-2" id="pagos-terceros">
+    <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">4. Pagos y terceros</h2>
+    <p><strong>4.1.</strong> Compartimos los datos necesarios con:</p>
+    <ul>
+        <li><strong>Mercado Pago:</strong> procesa los pagos con tarjeta y otros medios online.</li>
+        <li><strong>Proveedor de email:</strong> envía los comprobantes y avisos del pedido.</li>
+        <li><strong>Hosting y servicios técnicos:</strong> alojan el sitio y la base de datos.</li>
+        <li><strong>Logística:</strong> cuando el pedido se entrega a domicilio o se coordina una entrega.</li>
+    </ul>
+    <p><strong>4.2.</strong> Estos proveedores tratan la información según sus propias políticas de privacidad y con
+        obligaciones de confidencialidad.</p>
+    <p><strong>4.3.</strong> También podemos informar datos a autoridades competentes cuando exista una obligación legal
+        o un requerimiento válido.</p>
+</section>
 
-            <section class="mb-5 shadow p-3 rounded-2">
-                <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">3. USO DE LA INFORMACIÓN</h2>
-                <p><strong>3.1.</strong> La información recopilada podrá ser utilizada para:</p>
-                <ul>
-                    <li>Procesar compras y envíos.</li>
-                    <li>Brindar atención al cliente.</li>
-                    <li>Mejorar nuestros productos y servicios.</li>
-                    <li>Enviar novedades, promociones y ofertas.</li>
-                    <li>Cumplir obligaciones legales y fiscales.</li>
-                    <li>Detectar y prevenir actividades fraudulentas.</li>
-                </ul>
-                <p><strong>3.2.</strong> Practicasa utilizará los datos únicamente para los fines aquí descriptos y de
-                    acuerdo con la legislación vigente.</p>
-            </section>
+<section class="legal-seccion mb-4 shadow p-3 rounded-2" id="cookies">
+    <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">5. Cookies</h2>
+    <p><strong>5.1.</strong> El sitio utiliza únicamente cookies técnicas necesarias para mantener la sesión iniciada y
+        proteger los formularios contra ataques CSRF.</p>
+    <p><strong>5.2.</strong> No utilizamos cookies de publicidad ni herramientas de analítica de terceros.</p>
+    <p><strong>5.3.</strong> Podés configurar tu navegador para bloquear o eliminar cookies, aunque en ese caso es
+        posible que no puedas iniciar sesión ni completar una compra.</p>
+</section>
 
-            <section class="mb-5 shadow p-3 rounded-2">
-                <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">4. COOKIES Y TECNOLOGÍAS SIMILARES</h2>
-                <p><strong>4.1.</strong> Nuestro sitio puede utilizar cookies y tecnologías similares para mejorar la
-                    experiencia de navegación.</p>
-                <p><strong>4.2.</strong> Las cookies permiten recordar preferencias del usuario, analizar el uso del
-                    sitio y optimizar nuestros servicios.</p>
-                <p><strong>4.3.</strong> El usuario puede configurar su navegador para rechazar o eliminar cookies,
-                    aunque esto podría afectar algunas funcionalidades del sitio.</p>
-            </section>
+<section class="legal-seccion mb-4 shadow p-3 rounded-2" id="conservacion">
+    <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">6. Conservación</h2>
+    <p><strong>6.1.</strong> Conservamos los datos de las compras durante el plazo necesario para cumplir obligaciones
+        fiscales, contables y de garantía.</p>
+    <p><strong>6.2.</strong> Los datos de la cuenta se mantienen mientras la cuenta esté activa. Si solicitás la baja,
+        eliminamos los datos que no debamos conservar por obligación legal.</p>
+    <p><strong>6.3.</strong> Las consultas se conservan hasta que el reclamo queda resuelto y por el plazo necesario para
+        respaldar la atención brindada.</p>
+</section>
 
-            <section class="mb-5 shadow p-3 rounded-2">
-                <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">5. MEDIOS DE PAGO</h2>
-                <p><strong>5.1.</strong> Practicasa no almacena información sensible relacionada con tarjetas de
-                    crédito, débito o cuentas bancarias.</p>
-                <p><strong>5.2.</strong> Los datos de pago son procesados exclusivamente por plataformas externas
-                    autorizadas y seguras.</p>
-                <p><strong>5.3.</strong> Practicasa no tiene acceso a la información completa de los medios de pago
-                    utilizados por los usuarios.</p>
-            </section>
+<section class="legal-seccion mb-4 shadow p-3 rounded-2" id="seguridad">
+    <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">7. Seguridad</h2>
+    <p><strong>7.1.</strong> Aplicamos medidas técnicas y organizativas razonables para proteger los datos contra accesos
+        no autorizados, pérdidas o alteraciones, incluyendo el cifrado de contraseñas y el uso de conexiones seguras.</p>
+    <p><strong>7.2.</strong> Ningún sistema conectado a Internet puede garantizar seguridad absoluta. Si detectamos un
+        incidente que afecte tus datos, lo comunicaremos según corresponda.</p>
+</section>
 
-            <section class="mb-5 shadow p-3 rounded-2">
-                <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">6. COMPARTICIÓN DE INFORMACIÓN</h2>
-                <p><strong>6.1.</strong> No vendemos, alquilamos ni comercializamos datos personales de nuestros
-                    usuarios.</p>
-                <p><strong>6.2.</strong> La información podrá ser compartida únicamente con:</p>
-                <ul>
-                    <li>Empresas de logística y transporte.</li>
-                    <li>Plataformas de pago.</li>
-                    <li>Proveedores de servicios tecnológicos.</li>
-                    <li>Autoridades competentes cuando la ley así lo requiera.</li>
-                </ul>
-                <p><strong>6.3.</strong> Todos los terceros involucrados deberán tratar la información conforme a los
-                    estándares de confidencialidad correspondientes.</p>
-            </section>
+<section class="legal-seccion mb-4 shadow p-3 rounded-2" id="derechos">
+    <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">8. Tus derechos</h2>
+    <p><strong>8.1.</strong> Conforme a la Ley N.º 25.326 podés solicitar el acceso, la rectificación, la actualización
+        y la supresión de tus datos personales.</p>
+    <p><strong>8.2.</strong> Para ejercerlos, escribinos a
+        <a href="mailto:{{ SITE_EMAIL|default:'practicasa_nogoya@outlook.com' }}">{{ SITE_EMAIL|default:'practicasa_nogoya@outlook.com' }}</a>
+        indicando tu nombre, el email asociado a la cuenta y el pedido concreto.</p>
+    <p><strong>8.3.</strong> También podés presentar un reclamo ante la Agencia de Acceso a la Información Pública
+        (AAIP), autoridad de aplicación de la ley de datos personales.</p>
+</section>
 
-            <section class="mb-5 shadow p-3 rounded-2">
-                <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">7. SEGURIDAD DE LA INFORMACIÓN</h2>
-                <p><strong>7.1.</strong> Practicasa adopta medidas técnicas y organizativas razonables para proteger
-                    los datos personales contra accesos no autorizados, alteraciones, pérdidas o divulgaciones
-                    indebidas.</p>
-                <p><strong>7.2.</strong> Sin perjuicio de ello, ningún sistema de transmisión o almacenamiento de
-                    datos en Internet puede garantizar seguridad absoluta.</p>
-            </section>
+<section class="legal-seccion mb-4 shadow p-3 rounded-2" id="menores">
+    <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">9. Menores de edad</h2>
+    <p><strong>9.1.</strong> El sitio está dirigido a personas con capacidad legal para contratar. No recopilamos
+        deliberadamente datos de menores de edad.</p>
+    <p><strong>9.2.</strong> Si detectamos una cuenta o compra realizada por un menor sin autorización de sus
+        representantes legales, procederemos a cancelarla y a eliminar los datos correspondientes.</p>
+</section>
 
-            <section class="mb-5 shadow p-3 rounded-2">
-                <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">8. DERECHOS DE LOS USUARIOS</h2>
-                <p><strong>8.1.</strong> Los usuarios podrán solicitar:</p>
-                <ul>
-                    <li>Acceso a sus datos personales.</li>
-                    <li>Rectificación de información incorrecta.</li>
-                    <li>Actualización de datos.</li>
-                    <li>Eliminación de datos cuando corresponda.</li>
-                </ul>
-                <p><strong>8.2.</strong> Las solicitudes deberán realizarse a través de los medios de contacto
-                    disponibles en el sitio web.</p>
-            </section>
+<section class="legal-seccion mb-4 shadow p-3 rounded-2" id="enlaces">
+    <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">10. Enlaces externos</h2>
+    <p><strong>10.1.</strong> El sitio puede incluir enlaces a páginas de terceros, como redes sociales o mapas.</p>
+    <p><strong>10.2.</strong> No somos responsables por el contenido ni por las políticas de privacidad de esos sitios.
+        Te recomendamos leerlas antes de compartir datos.</p>
+</section>
 
-            <section class="mb-5 shadow p-3 rounded-2">
-                <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">9. MENORES DE EDAD</h2>
-                <p><strong>9.1.</strong> Los servicios de Practicasa están dirigidos exclusivamente a personas con
-                    capacidad legal para contratar.</p>
-                <p><strong>9.2.</strong> Los menores de edad deberán utilizar el sitio bajo la supervisión de sus
-                    padres o representantes legales.</p>
-            </section>
-
-            <section class="mb-5 shadow p-3 rounded-2">
-                <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">10. ENLACES A SITIOS DE TERCEROS</h2>
-                <p><strong>10.1.</strong> El sitio puede contener enlaces a páginas externas.</p>
-                <p><strong>10.2.</strong> Practicasa no es responsable por las políticas de privacidad ni por el
-                    contenido de dichos sitios.</p>
-            </section>
-
-            <section class="mb-5 shadow p-3 rounded-2">
-                <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">11. CAMBIOS EN LA POLÍTICA DE PRIVACIDAD</h2>
-                <p><strong>11.1.</strong> Practicasa podrá actualizar esta Política de Privacidad cuando resulte
-                    necesario para adaptarse a cambios legales, tecnológicos o comerciales.</p>
-                <p><strong>11.2.</strong> Las modificaciones serán publicadas en esta misma sección y tendrán vigencia
-                    inmediata desde su publicación.</p>
-            </section>
-
-            <section class="mb-5 shadow p-3 rounded-2">
-                <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">12. CONTACTO</h2>
-                <p>Si tenés consultas sobre esta Política de Privacidad o sobre el tratamiento de tus datos
-                    personales, podés comunicarte con nosotros a través de los canales de contacto publicados en el
-                    sitio web.</p>
-            </section>
-
-            <p class="text-center text-muted mt-5 pt-4 border-top">Gracias por confiar en Practicasa</p>
-        </div>
-    </div>
-</div>
-{% endblock %}
-
-{% block extra_js %}
+<section class="legal-seccion mb-4 shadow p-3 rounded-2" id="cambios">
+    <h2 class="fs-4 fw-bold mb-3 titulo-legales-historia">11. Cambios en esta política</h2>
+    <p><strong>11.1.</strong> Podemos actualizar esta política para reflejar cambios legales, técnicos o comerciales. La
+        versión vigente es la publicada en esta página.</p>
+    <p><strong>11.2.</strong> Si el cambio afecta el tratamiento de datos ya recopilados, lo comunicaremos por los canales
+        habituales.</p>
+</section>
 {% endblock %}
