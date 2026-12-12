@@ -157,6 +157,25 @@ textarea{
 /* Header Design */
 header{
     background-color: var(--primary-color);
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    transition: transform 0.3s ease;
+}
+
+header.header-oculto {
+    transform: translateY(-100%);
+}
+
+header.header-sin-transform {
+    transform: none;
+    transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    header {
+        transition: none;
+    }
 }
 
 header .texto-logo{
