@@ -16,6 +16,14 @@
     }
 }
 
+@media (min-width: 992px) {
+    #carouselHero {
+        max-width: 980px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+}
+
 .carousel-indicators [data-bs-target] {
     width: 20px;
     height: 6px;
@@ -25,14 +33,6 @@
 .carousel-indicators [data-bs-target]:hover {
     opacity: 1;
     transform: scale(1.12);
-}
-
-.slogan-ofertas {
-    background-color: rgba(0, 0, 0, 0.35);
-}
-
-.slogan-ofertas h2 {
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
 }
 
 .titulo-apartado {
