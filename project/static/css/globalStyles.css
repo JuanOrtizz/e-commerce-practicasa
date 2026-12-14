@@ -29,6 +29,10 @@
 }
 
 /* General Design (Body and Main) */
+html {
+    scrollbar-gutter: stable;
+}
+
 body {
     font-family: Roboto, sans-serif;
     font-size: var(--fs-base);
