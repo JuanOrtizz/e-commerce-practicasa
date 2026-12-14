@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load static precio_tags %}
+{% load static precio_tags seo_tags %}
 
 {% block title %}{{ producto.nombre }} | Practicasa{% endblock %}
 
@@ -10,6 +10,10 @@
 {% block twitter_title %}{{ producto.nombre }} | Practicasa{% endblock %}
 {% block twitter_description %}{{ producto.descripcion|truncatechars:155 }}{% endblock %}
 
+{% block og_type %}product{% endblock %}
+{% block og_image %}{% with primera=producto.primera_imagen_valida %}{% if primera %}{{ primera.imagen.url|absolute_url:SITE_URL }}{% else %}{{ SITE_LOGO }}{% endif %}{% endwith %}{% endblock %}
+{% block twitter_image %}{% with primera=producto.primera_imagen_valida %}{% if primera %}{{ primera.imagen.url|absolute_url:SITE_URL }}{% else %}{{ SITE_LOGO }}{% endif %}{% endwith %}{% endblock %}
+
 {% block json_ld %}
 <script type="application/ld+json">
 {
@@ -19,7 +23,7 @@
   "description": "{{ producto.descripcion|truncatechars:170|escapejs }}",
   "sku": "{{ producto.sku|escapejs }}",
   "image": [
-    {% for imagen in producto.imagenes.all %}"{{ SITE_URL }}{{ imagen.imagen.url }}"{% if not forloop.last %},{% endif %}{% endfor %}
+    {% for imagen in producto.imagenes.all %}"{{ imagen.imagen.url|absolute_url:SITE_URL }}"{% if not forloop.last %},{% endif %}{% endfor %}
   ],
   "brand": {
     "@type": "Brand",

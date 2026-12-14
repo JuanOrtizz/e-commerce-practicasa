@@ -1,4 +1,6 @@
-from django.db.models import Case, IntegerField, Value, When
+import math
+
+from django.db.models import Case, IntegerField, Max, Min, Value, When
 from django.shortcuts import get_object_or_404
 from .models import ProductoModel, CategoriaModel, SubcategoriaModel, ColorModel, MedidaModel, TagModel
 
@@ -58,6 +60,72 @@ def aplicar_filtros(request, productos):
         productos = productos.order_by('sin_stock', '-created_at')
 
     return productos.distinct()
+
+
+def _precio_clampeado(valor, minimo, maximo, default):
+    try:
+        numero = int(float(valor))
+    except (TypeError, ValueError):
+        return default
+    return min(max(numero, minimo), maximo)
+
+
+def get_rango_precios_service(request):
+    productos = get_productos_activos()
+    categoria = request.GET.get('categoria')
+    subcategoria = request.GET.get('subcategoria')
+    if categoria:
+        productos = productos.filter(subcategoria__categoria__slug=categoria)
+    if subcategoria:
+        productos = productos.filter(subcategoria__slug=subcategoria)
+
+    rango = productos.aggregate(
+        minimo=Min('precio_transferencia_final'),
+        maximo=Max('precio_transferencia_final'),
+    )
+    if rango['minimo'] is None:
+        return {
+            'min': 0, 'max': 0, 'paso': 1,
+            'actual_min': 0, 'actual_max': 0,
+            'oculto_min': '', 'oculto_max': '',
+            'deshabilitado': True,
+        }
+
+    minimo = int(math.floor(rango['minimo']))
+    maximo = int(math.ceil(rango['maximo']))
+    if minimo > maximo:
+        minimo, maximo = maximo, minimo
+
+    if maximo <= minimo:
+        return {
+            'min': minimo, 'max': minimo, 'paso': 1,
+            'actual_min': minimo, 'actual_max': minimo,
+            'oculto_min': '', 'oculto_max': '',
+            'deshabilitado': True,
+        }
+
+    paso = max(1, round((maximo - minimo) / 100))
+    maximo = minimo + paso * math.ceil((maximo - minimo) / paso)
+
+    actual_min = _precio_clampeado(
+        request.GET.get('precio_min'), minimo, maximo, minimo
+    )
+    actual_max = _precio_clampeado(
+        request.GET.get('precio_max'), minimo, maximo, maximo
+    )
+    if actual_min > actual_max:
+        actual_min, actual_max = actual_max, actual_min
+
+    return {
+        'min': minimo,
+        'max': maximo,
+        'paso': paso,
+        'actual_min': actual_min,
+        'actual_max': actual_max,
+        'oculto_min': '' if actual_min <= minimo else actual_min,
+        'oculto_max': '' if actual_max >= maximo else actual_max,
+        'deshabilitado': False,
+    }
 
 
 def get_contexto_filtros(request, productos_filtrados=None):

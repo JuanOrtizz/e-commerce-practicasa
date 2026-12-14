@@ -1,5 +1,58 @@
 .panel-layout { min-height: 100dvh; }
 
+.panel-nav-link.panel-nav-animando {
+    animation: panel-nav-activo 0.14s ease-out both;
+}
+
+@keyframes panel-nav-activo {
+    from {
+        opacity: 0.5;
+        transform: translateX(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+main {
+    animation: panel-entrada 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+body.panel-saliendo main {
+    animation: panel-salida 0.16s ease-in both;
+}
+
+@keyframes panel-entrada {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes panel-salida {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    main,
+    body.panel-saliendo main,
+    .panel-nav-link.panel-nav-animando {
+        animation: none;
+    }
+}
+
 .panel-sidebar {
     width: 260px;
     background-color: var(--primary-color);

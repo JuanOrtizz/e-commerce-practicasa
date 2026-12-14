@@ -251,8 +251,15 @@ def crear_venta_confirmada_service(
     _validar_stock_service(carrito, carrito_context)
     _validar_limite_pendientes_service(usuario)
 
-    subtotal = carrito_context['total']
-    costo_envio = calcular_costo_envio_service(metodo_envio, subtotal)
+    subtotal_normal = carrito_context['total']
+    costo_envio = calcular_costo_envio_service(metodo_envio, subtotal_normal)
+    if metodo_pago in (
+        VentaModel.MetodoPagoChoices.EFECTIVO,
+        VentaModel.MetodoPagoChoices.TRANSFERENCIA,
+    ):
+        subtotal = carrito_context['total_transferencia']
+    else:
+        subtotal = subtotal_normal
     total = subtotal + costo_envio
 
     venta = VentaModel.objects.create(
@@ -364,7 +371,7 @@ def eliminar_venta_service(venta):
         revertir_stock_venta_service(venta)
     venta.delete()
 
-def _render_factura_venta(venta, request, titulo):
+def _render_factura_venta(venta, titulo):
     pago = venta.pagos.filter(
         estado=PagoModel.EstadoChoices.APROBADO
     ).order_by('-created_at').first()
@@ -372,22 +379,21 @@ def _render_factura_venta(venta, request, titulo):
         'titulo': titulo,
         'venta': venta,
         'pago': pago,
-        'logo_url': request.build_absolute_uri('/static/img/logo_practicasa.png'),
     }
     return render_to_string('email/email_factura.html', contexto)
 
 
-def enviar_factura_venta_service(venta, request):
+def enviar_factura_venta_service(venta):
     enviar_email(
         asunto=f'Tu pedido #{venta.id} | Practicasa',
         mensaje_texto=f'Tu pedido #{venta.id} fue registrado. Total: ${venta.total}.',
-        mensaje_html=_render_factura_venta(venta, request, '¡Gracias por tu compra!'),
+        mensaje_html=_render_factura_venta(venta, '¡Gracias por tu compra!'),
         destinatarios=[venta.email],
     )
     enviar_email(
         asunto=f'Nuevo pedido #{venta.id} | Practicasa',
         mensaje_texto=f'Nuevo pedido #{venta.id} de {venta.nombre} ({venta.email}).',
-        mensaje_html=_render_factura_venta(venta, request, 'Nuevo pedido recibido'),
+        mensaje_html=_render_factura_venta(venta, 'Nuevo pedido recibido'),
         destinatarios=[settings.EMAIL_COMERCIO],
     )
 
@@ -483,14 +489,11 @@ def actualizar_estado_pago_service(pago, nuevo_estado):
     return venta
 
 
-def enviar_email_reembolso_service(venta, request):
-    logo_url = request.build_absolute_uri('/static/img/logo_practicasa.png')
-
+def enviar_email_reembolso_service(venta):
     def _html(para_comercio):
         return render_to_string('email/email_reembolso.html', {
             'titulo': 'Pago reembolsado',
             'venta': venta,
-            'logo_url': logo_url,
             'para_comercio': para_comercio,
         })
 
@@ -646,7 +649,7 @@ def sincronizar_pago_service(pago_data, venta, request):
                 _alertar_reversion_pago(venta)
             else:
                 if estado_anterior != confirmada and venta.estado == confirmada:
-                    enviar_factura_venta_service(venta, request)
+                    enviar_factura_venta_service(venta)
         elif not ya_aprobado:
             pago.estado = aprobado
             pago.save(update_fields=['estado', 'mp_preference_id', 'monto', 'external_reference'])
@@ -761,16 +764,14 @@ def _generar_codigo_arrepentimiento():
             return codigo
 
 
-def _render_email_arrepentimiento(solicitud, titulo, logo_url):
+def _render_email_arrepentimiento(solicitud, titulo):
     return render_to_string('email/email_arrepentimiento.html', {
         'titulo': titulo,
         'solicitud': solicitud,
-        'logo_url': logo_url,
     })
 
 
-def _enviar_emails_arrepentimiento(solicitud, request):
-    logo_url = request.build_absolute_uri('/static/img/logo_practicasa.png')
+def _enviar_emails_arrepentimiento(solicitud):
     enviar_email(
         asunto=f'Nueva solicitud de arrepentimiento {solicitud.codigo} | Practicasa',
         mensaje_texto=(
@@ -781,7 +782,7 @@ def _enviar_emails_arrepentimiento(solicitud, request):
             f'Motivo: {solicitud.motivo or "No indicado"}.'
         ),
         mensaje_html=_render_email_arrepentimiento(
-            solicitud, 'Nueva solicitud de arrepentimiento', logo_url
+            solicitud, 'Nueva solicitud de arrepentimiento'
         ),
         destinatarios=[settings.EMAIL_COMERCIO],
     )
@@ -793,13 +794,13 @@ def _enviar_emails_arrepentimiento(solicitud, request):
             'Nos vamos a contactar para coordinar la devolución y el reintegro.'
         ),
         mensaje_html=_render_email_arrepentimiento(
-            solicitud, 'Recibimos tu solicitud', logo_url
+            solicitud, 'Recibimos tu solicitud'
         ),
         destinatarios=[solicitud.email],
     )
 
 
-def crear_solicitud_arrepentimiento_service(usuario, form, request):
+def crear_solicitud_arrepentimiento_service(usuario, form):
     venta = form.cleaned_data['venta']
     existente = SolicitudArrepentimientoModel.objects.filter(
         venta=venta,
@@ -815,5 +816,5 @@ def crear_solicitud_arrepentimiento_service(usuario, form, request):
     solicitud.telefono = venta.telefono
     solicitud.codigo = _generar_codigo_arrepentimiento()
     solicitud.save()
-    _enviar_emails_arrepentimiento(solicitud, request)
+    _enviar_emails_arrepentimiento(solicitud)
     return solicitud, True

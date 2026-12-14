@@ -43,6 +43,7 @@
       "@id": "{{ SITE_URL }}/#organization",
       "name": "{{ SITE_NOMBRE }}",
       "url": "{{ SITE_URL }}/",
+      "areaServed": "AR",
       "logo": {
         "@type": "ImageObject",
         "url": "{{ SITE_LOGO }}"
@@ -95,6 +96,8 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.26.25" integrity="sha384-nLoOnA/BDh8A/jxqtckg4DumuCGOBYUnNJLZdQz/zfYNp3wcjGSoWTAzgko06G/2" crossorigin="anonymous"></script>
 <script src="{% static 'js/animaciones.js' %}"></script>
 <script type="module" src="{% static 'js/buscador.js' %}"></script>
+<script type="module" src="{% static 'js/selectsModernos.js' %}"></script>
+<script type="module" src="{% static 'js/headerScroll.js' %}"></script>
 {% block extra_js %} {% endblock %}
 </body>
 </html>

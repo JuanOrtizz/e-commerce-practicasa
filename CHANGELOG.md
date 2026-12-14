@@ -1,6 +1,53 @@
 # Changelog
 ---
 
+## [v0.24.0] - 2026-12-14
+### Rama: feature/r2-storage
+#### Features
+- Configuro Cloudflare R2 con django-storages y boto3 para almacenar las imágenes de productos, con media local como fallback cuando no hay credenciales
+- Comprimo las imágenes de producto a WebP con tamaño máximo configurable y elimino los archivos huérfanos al reemplazarlas o borrarlas
+- Reemplazo los selects nativos por desplegables modernos con mejora progresiva, navegación por teclado y atributos ARIA, manteniendo el select original para formularios y eventos
+- Agrego el contador de productos del carrito en el header con badge animado y actualización en vivo
+- Modernizo el index con la sección de Categorías en orden alfabético y grilla expandible, el panel de Contacto con WhatsApp y "Cómo llegar", el banner de confianza reubicado y las secciones condicionales de Destacados, Ofertas y Última unidad
+- Agrego el panel de filtros de productos con secciones, chips y estados activos, y el filtro de precios con barra doble
+- Expongo SITE_WHATSAPP_URL y SITE_LOCAL (ciudad, dirección, horario y mapa) desde el context processor de seo y normalizo las URLs de Google Maps Embed a links de direcciones reales
+- Incrusto el logo de Practicasa por CID en los emails de consulta, factura y reembolso; el reset de contraseña usa SITE_URL
+- Uso precios de transferencia en las ventas sin Mercado Pago, con migración de datos que recalcula el subtotal y el total de las ventas existentes
+- Fijo el header y lo oculto al bajar y lo muestro al subir, para dejar más espacio al contenido
+- Animo la aparición de la primera imagen del hero con un fade y animo el cambio de pantalla del panel admin y el link activo de la navegación lateral
+#### Fixes
+- Corrijo la imagen del JSON-LD y las metatags Open Graph y Twitter de producto para que usen la URL absoluta del storage (R2) mediante el filtro absolute_url
+- Completo el JSON-LD de Store con dirección, horario y mapa desde SITE_LOCAL y agrego areaServed
+- Completo llms.txt con dirección, horario y las URLs completas de las redes sociales
+- Corrijo los selects flotantes del admin: label arriba a la izquierda en negro y borde rojo de validación solo en el select
+- Unifico las validaciones de los formularios de creación de categoría, color, medida y subcategoría en validarCampos
+- Limito el stock a 0-1000, amplío los slugs de producto a 200 caracteres y los de categoría y subcategoría a 100, y los teléfonos de consulta a 25
+- Muestro siempre las descripciones de envío y pago en el detalle de venta, sin ocultarlas en mobile
+- Corrijo el toast de SweetAlert forzando display flex y reduciendo el padding
+- Corrijo las animaciones de GSAP: limpio transform y opacity al terminar, desactivo pointer-events durante la entrada, evito el estiramiento de las categorías fijas y recalculo los ScrollTrigger al cargar
+- Evito desbordes en las cards de categoría del index limitando el título a dos líneas
+- Ajusto el alto del panel de filtros a su contenido
+- Quito el overlay y el texto del hero, dejo el título como visually-hidden y acoto el carrusel a 980 px en desktop con las imágenes reales del hero
+#### Style
+- Unifico la escala tipográfica responsive y normalizo títulos, párrafos y controles
+- Agrando los iconos del carrito y del menú en pantallas chicas
+- Mejoro el espaciado, el stepper y las tipografías del carrito en mobile
+- Rediseño el panel de filtros y las cards de producto con chips y estados activos
+- Centro la barra de búsqueda con un ancho máximo de 600 px en desktop, uno el panel de resultados a la barra con animación de apertura y cierre y lo cierro al perder el foco o hacer clic afuera
+- Reservo el espacio de la barra de scroll con scrollbar-gutter: stable para evitar saltos de layout
+#### Performance
+- Difiero las imágenes de productos y logos con loading="lazy" y decoding="async", y priorizo la primera imagen del hero con fetchpriority="high"
+- Activo ignoreMobileResize en ScrollTrigger y agrupo los listeners de scroll y resize con requestAnimationFrame y passive
+#### Tests
+- Agrego tests de categorías ordenadas, producto repetible entre secciones y render condicional del index
+- Agrego tests de los datos de contacto y de la normalización del link de Google Maps
+- Agrego tests de compresión WebP, limpieza de archivos huérfanos, storage R2 y filtros de productos
+- Agrego tests del contador del carrito y del cálculo de precios según medio de pago
+- Agrego tests del JSON-LD, Open Graph y llms.txt con SITE_LOCAL y URLs absolutas
+- Aíslo la media y los estáticos de los tests en un directorio temporal y en el storage local, para que no escriban en R2 ni en media/ y no dependan de collectstatic
+#### Docs
+- Actualizo CHANGELOG.md con v0.24.0
+---
 ## [v0.23.0] - 2026-12-11
 ### Rama: chore/legales
 #### Features
