@@ -17,19 +17,50 @@ if (!form || !input) {
 function inicializar(form) {
     const input = form.querySelector('input[name="search"]')
     const dropdown = document.createElement('div')
-    dropdown.className = 'dropdown-search position-absolute top-100 start-0 w-100 bg-white border rounded-3 shadow-lg overflow-hidden z-3 d-none'
+    dropdown.className = 'dropdown-search position-absolute start-0 w-100 bg-white border shadow-lg overflow-hidden z-3 d-none'
     const wrapper = form.querySelector('.position-relative');
+    const grupo = form.querySelector('.input-group');
     (wrapper || form).appendChild(dropdown)
 
     let timeoutId = null
+    let cierreTimeout = null
     let selectedIndex = -1
     let resultados = []
+
+    function ajustarOffset() {
+        if (!grupo) return
+        const mitad = grupo.offsetHeight / 2
+        dropdown.style.top = `calc(100% - ${mitad}px)`
+        dropdown.style.paddingTop = `${mitad + 1}px`
+    }
+
+    function abrirDropdown() {
+        clearTimeout(cierreTimeout)
+        if (!form.matches(':focus-within')) return
+        ajustarOffset()
+        const estabaOculto = dropdown.classList.contains('d-none')
+        dropdown.classList.remove('d-none', 'dropdown-search-oculto')
+        if (estabaOculto || !dropdown.classList.contains('dropdown-search-visible')) {
+            dropdown.classList.add('dropdown-search-visible')
+        }
+    }
+
+    function cerrarDropdown() {
+        if (dropdown.classList.contains('d-none')) return
+        clearTimeout(cierreTimeout)
+        dropdown.classList.remove('dropdown-search-visible')
+        dropdown.classList.add('dropdown-search-oculto')
+        cierreTimeout = setTimeout(() => {
+            dropdown.classList.add('d-none')
+            dropdown.classList.remove('dropdown-search-oculto')
+        }, 180)
+    }
 
     input.addEventListener('input', () => {
         clearTimeout(timeoutId)
         const q = input.value.trim()
         if (q.length < 2) {
-            dropdown.classList.add('d-none')
+            cerrarDropdown()
             selectedIndex = -1
             return
         }
@@ -52,14 +83,35 @@ function inicializar(form) {
                 window.location.href = `/productos/${r.url}/${r.url_subcategoria}/${r.slug}/`
             }
         } else if (e.key === 'Escape') {
-            dropdown.classList.add('d-none')
+            cerrarDropdown()
             input.blur()
+        }
+    })
+
+    document.addEventListener('pointerdown', (e) => {
+        if (!form.contains(e.target)) {
+            cerrarDropdown()
         }
     })
 
     document.addEventListener('click', (e) => {
         if (!form.contains(e.target)) {
-            dropdown.classList.add('d-none')
+            cerrarDropdown()
+        }
+    })
+
+    form.addEventListener('focusout', () => {
+        setTimeout(() => {
+            if (!form.matches(':focus-within')) {
+                clearTimeout(timeoutId)
+                cerrarDropdown()
+            }
+        }, 0)
+    })
+
+    window.addEventListener('resize', () => {
+        if (!dropdown.classList.contains('d-none')) {
+            ajustarOffset()
         }
     })
 
@@ -69,7 +121,7 @@ function inicializar(form) {
             resultados = await res.json()
             renderDropdown(resultados)
         } catch {
-            dropdown.classList.add('d-none')
+            cerrarDropdown()
         }
     }
 
@@ -78,7 +130,7 @@ function inicializar(form) {
         selectedIndex = -1
 
         if (items.length === 0) {
-            dropdown.classList.add('d-none')
+            cerrarDropdown()
             return
         }
 
@@ -121,14 +173,14 @@ function inicializar(form) {
             })
 
             a.addEventListener('click', () => {
-                dropdown.classList.add('d-none')
+                cerrarDropdown()
             })
 
             list.appendChild(a)
         })
 
         dropdown.appendChild(list);
-        dropdown.classList.remove('d-none')
+        abrirDropdown()
     }
 
     function resaltar() {
