@@ -1,7 +1,7 @@
 # Changelog
 ---
 
-## [v0.24.0] - 2026-12-11
+## [v0.24.0] - 2026-12-14
 ### Rama: feature/r2-storage
 #### Features
 - Configuro Cloudflare R2 con django-storages y boto3 para almacenar las imágenes de productos, con media local como fallback cuando no hay credenciales
@@ -13,6 +13,8 @@
 - Expongo SITE_WHATSAPP_URL y SITE_LOCAL (ciudad, dirección, horario y mapa) desde el context processor de seo y normalizo las URLs de Google Maps Embed a links de direcciones reales
 - Incrusto el logo de Practicasa por CID en los emails de consulta, factura y reembolso; el reset de contraseña usa SITE_URL
 - Uso precios de transferencia en las ventas sin Mercado Pago, con migración de datos que recalcula el subtotal y el total de las ventas existentes
+- Fijo el header y lo oculto al bajar y lo muestro al subir, para dejar más espacio al contenido
+- Animo la aparición de la primera imagen del hero con un fade y animo el cambio de pantalla del panel admin y el link activo de la navegación lateral
 #### Fixes
 - Corrijo la imagen del JSON-LD y las metatags Open Graph y Twitter de producto para que usen la URL absoluta del storage (R2) mediante el filtro absolute_url
 - Completo el JSON-LD de Store con dirección, horario y mapa desde SITE_LOCAL y agrego areaServed
@@ -25,11 +27,14 @@
 - Corrijo las animaciones de GSAP: limpio transform y opacity al terminar, desactivo pointer-events durante la entrada, evito el estiramiento de las categorías fijas y recalculo los ScrollTrigger al cargar
 - Evito desbordes en las cards de categoría del index limitando el título a dos líneas
 - Ajusto el alto del panel de filtros a su contenido
+- Quito el overlay y el texto del hero, dejo el título como visually-hidden y acoto el carrusel a 980 px en desktop con las imágenes reales del hero
 #### Style
 - Unifico la escala tipográfica responsive y normalizo títulos, párrafos y controles
 - Agrando los iconos del carrito y del menú en pantallas chicas
 - Mejoro el espaciado, el stepper y las tipografías del carrito en mobile
 - Rediseño el panel de filtros y las cards de producto con chips y estados activos
+- Centro la barra de búsqueda con un ancho máximo de 600 px en desktop, uno el panel de resultados a la barra con animación de apertura y cierre y lo cierro al perder el foco o hacer clic afuera
+- Reservo el espacio de la barra de scroll con scrollbar-gutter: stable para evitar saltos de layout
 #### Performance
 - Difiero las imágenes de productos y logos con loading="lazy" y decoding="async", y priorizo la primera imagen del hero con fetchpriority="high"
 - Activo ignoreMobileResize en ScrollTrigger y agrupo los listeners de scroll y resize con requestAnimationFrame y passive
